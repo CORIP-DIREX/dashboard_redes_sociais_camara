@@ -27,6 +27,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .strip small { font-weight: 500; color: #b9d4d6; margin-left: 8px; }
 .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 14px; font-weight: 700; font-size: 14.5px; display: inline-flex; gap: 6px; align-items: center; }
 .btn:hover { border-color: var(--ink); }
+.btn:disabled, .btn:disabled:hover { background: #f1f5f5; border-color: #dde7e8; color: #a3b5b8; cursor: not-allowed; }
 .btn.dark { background: transparent; color: #fff; border-color: #4a7077; }
 .btn.dark:hover { border-color: var(--mint); color: var(--mint); }
 .btn.sm { padding: 4px 10px; font-size: 13.5px; }
