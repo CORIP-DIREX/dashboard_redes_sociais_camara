@@ -1,5 +1,5 @@
 import type { PlatformId, Post } from '../types';
-import { postEngagement } from './aggregate';
+import { median, postEngagement } from './aggregate';
 
 /**
  * Publicações que "estouraram": Z-score do engajamento bruto dentro de cada rede.
@@ -51,6 +51,20 @@ export function postBase(p: Post): number | null {
 }
 
 const lg = (v: number) => Math.log10(1 + v);
+
+/**
+ * Normaliza os outliers em vez de excluí-los: a publicação continua contando (volume, esforço),
+ * mas o engajamento dela passa a ser a mediana do engajamento da sua rede no recorte.
+ * Devolve novas publicações (as originais não são alteradas).
+ */
+export function normalizeOutliers(posts: Post[], points: ScatterPoint[]): Post[] {
+  const porRede = new Map<PlatformId, number[]>();
+  for (const q of points) (porRede.get(q.post.platform) ?? porRede.set(q.post.platform, []).get(q.post.platform)!).push(q.engagement);
+  const mediana = new Map([...porRede.entries()].map(([rede, ys]) => [rede, median(ys)] as const));
+  const ids = new Set(points.filter((q) => q.outlier).map((q) => q.post.id));
+  if (!ids.size) return posts;
+  return posts.map((p) => (ids.has(p.id) ? { ...p, metrics: { ...p.metrics, engagement: mediana.get(p.platform) ?? p.metrics.engagement } } : p));
+}
 
 /** Pontos da dispersão (só publicações com engajamento), com o Z-score e a marca de quem estourou. */
 export function scatterPoints(posts: Post[]): ScatterPoint[] {

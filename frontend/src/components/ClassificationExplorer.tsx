@@ -5,7 +5,7 @@ import { fmtDMY } from '../domain/dates';
 import { groupClasses, matchesPick, OTHERS, squarify, subOf, typeOf, type ClassGroup, type ClassPick } from '../domain/classification';
 import { fmtCompact, fmtInt, fmtPct, fmtShare, ND } from '../domain/format';
 import { postMetric } from '../domain/contentStats';
-import { networkTrends, scatterPoints, type ScatterPoint, type Trend } from '../domain/outliers';
+import { networkTrends, normalizeOutliers, scatterPoints, type ScatterPoint, type Trend } from '../domain/outliers';
 import { useStore } from '../state/store';
 import type { PlatformId, Post } from '../types';
 import type { Table } from '../utils/export';
@@ -73,17 +73,30 @@ function Treemap({ groups, size, minN, picked, onPick, aria }: { groups: ClassGr
   );
 }
 
+type EffortSort = 'posts' | 'ratio';
+const EFFORT_ROWS = 5; // linhas visíveis antes de expandir
+
 /** Esforço (% das publicações) frente a retorno (% do engajamento), em barras espelhadas. */
 function EffortReturn({ groups, minN, picked, onPick }: { groups: ClassGroup[]; minN: number; picked: string | null; onPick: (g: ClassGroup) => void }) {
-  const rows = groups.filter((g) => g.withEngagement > 0);
+  const [sort, setSort] = useState<EffortSort>('posts');
+  const [expanded, setExpanded] = useState(false);
+  const ratioOf = (g: ClassGroup) => (g.sharePosts ? g.shareEngagement / g.sharePosts : null);
+  const base = groups.filter((g) => g.withEngagement > 0);
+  // maior retorno: retorno ÷ esforço; amostras pequenas vão para o fim (razão pouco confiável)
+  const rows = sort === 'posts' ? base : [...base].sort((a, b) =>
+    Number(a.withEngagement < minN) - Number(b.withEngagement < minN) || (ratioOf(b) ?? -1) - (ratioOf(a) ?? -1));
   const max = Math.max(1e-9, ...rows.flatMap((g) => [g.sharePosts, g.shareEngagement]));
   if (!rows.length) return <Empty>Sem engajamento disponível para comparar neste recorte.</Empty>;
+  // o item escolhido continua visível mesmo com a lista recolhida
+  const visible = expanded ? rows : rows.filter((g, i) => i < EFFORT_ROWS || g.key === picked);
+  const hidden = rows.length - visible.length;
   return (
     <div className="effort">
-      <div className="effort-row effort-head"><span>% das publicações</span><span /><span>% do engajamento</span><span /></div>
-      {rows.map((g) => {
+      <div className="effort-tools"><span className="f-label">Ordenar</span><Segmented value={sort} label="Ordenar esforço × retorno" options={[{ id: 'posts', label: 'Publicações' }, { id: 'ratio', label: 'Maior retorno' }]} onChange={setSort} /></div>
+      <div className="effort-row effort-head"><span>% das publicações</span><span /><span>% do engajamento</span><span>retorno</span></div>
+      {visible.map((g) => {
         const back = g.shareEngagement;
-        const ratio = g.sharePosts ? back / g.sharePosts : null;
+        const ratio = ratioOf(g);
         const small = g.withEngagement < minN;
         const cls = small || ratio === null ? 'flat' : ratio >= MANY ? 'up' : ratio <= FEW ? 'down' : 'flat';
         return (
@@ -96,6 +109,11 @@ function EffortReturn({ groups, minN, picked, onPick }: { groups: ClassGroup[]; 
           </button>
         );
       })}
+      {rows.length > EFFORT_ROWS && (
+        <button type="button" className="effort-more" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+          <span className="fc-chev" aria-hidden>{expanded ? '▴' : '▾'}</span> {expanded ? 'Mostrar menos' : `Ver todos (${fmtInt(rows.length)}${hidden > 0 ? `, mais ${fmtInt(hidden)}` : ''})`}
+        </button>
+      )}
     </div>
   );
 }
@@ -206,13 +224,13 @@ interface Props {
 
 export function ClassificationExplorer({ posts: all, minN, pick, onPick }: Props) {
   const [size, setSize] = useState<Size>('posts');
-  const [hideOutliers, setHideOutliers] = useState(false);
+  // ligado = outliers com o engajamento real; desligado = engajamento deles trocado pela mediana da rede
+  const [showOutliers, setShowOutliers] = useState(true);
   const [showScatter, setShowScatter] = useState(false);
-  const { setOpenPost } = useStore();
   // avaliado no recorte inteiro, cada publicação contra a média e o desvio da sua rede
   const points = useMemo(() => scatterPoints(all), [all]);
   const outlierIds = useMemo(() => new Set(points.filter((q) => q.outlier).map((q) => q.post.id)), [points]);
-  const posts = useMemo(() => (hideOutliers ? all.filter((p) => !outlierIds.has(p.id)) : all), [all, hideOutliers, outlierIds]);
+  const posts = useMemo(() => (showOutliers ? all : normalizeOutliers(all, points)), [all, showOutliers, points]);
   const ref = useRef<HTMLDivElement>(null);
   const types = useMemo(() => groupClasses(posts, typeOf), [posts]);
   const type = pick.type && types.some((t) => t.key === pick.type) ? pick.type : null;
@@ -227,7 +245,7 @@ export function ClassificationExplorer({ posts: all, minN, pick, onPick }: Props
 
   // detalhamento: o subtipo escolhido ou, sem ele, o tipo aberto
   const sub = picked ? subs.find((g) => g.key === picked) ?? null : null;
-  const detail = useMemo(() => (type ? posts.filter((p) => matchesPick(p, { type, sub: sub?.key ?? null }, sub?.members ?? [])) : []), [posts, type, sub]);
+  const detail = useMemo(() => (type ? all.filter((p) => matchesPick(p, { type, sub: sub?.key ?? null }, sub?.members ?? [])) : []), [all, type, sub]);
 
   // clique nas barras: leva a tela até o detalhamento, que fica abaixo delas
   const detailRef = useRef<HTMLDivElement>(null);
@@ -254,14 +272,14 @@ export function ClassificationExplorer({ posts: all, minN, pick, onPick }: Props
   return (
     <Section title="Mapa da classificação" sub="Clique em um tipo para abrir os subtipos e ver as publicações com mais engajamento; clique em um subtipo para detalhar só ele (o ranking de publicações acompanha)">
       <Panel title={type ? <><button type="button" className="crumb" onClick={() => onPick({ type: null, sub: null }, [])}>← Todos os tipos</button> {type}</> : 'Tipos de classificação'}
-          tools={<><Segmented value={size} label="Tamanho dos blocos" options={[{ id: 'posts', label: 'Publicações' }, { id: 'engagement', label: 'Engajamento' }]} onChange={setSize} /><button type="button" role="switch" aria-checked={hideOutliers} className="switch" onClick={() => setHideOutliers((v) => !v)}><span className="switch-track" aria-hidden />Outliers ({fmtInt(outlierIds.size)})</button><ExportButtons table={table} /><PngButton target={ref} name="mapa-classificacao" /></>}>
+          tools={<><Segmented value={size} label="Tamanho dos blocos" options={[{ id: 'posts', label: 'Publicações' }, { id: 'engagement', label: 'Engajamento' }]} onChange={setSize} /><button type="button" role="switch" aria-checked={showOutliers} className="switch" onClick={() => setShowOutliers((v) => !v)} title={showOutliers ? 'Desligue para trocar o engajamento dos outliers pela mediana da sua rede' : 'Ligue para voltar ao engajamento real dos outliers'}><span className="switch-track" aria-hidden />Outliers ({fmtInt(outlierIds.size)})</button><ExportButtons table={table} /><PngButton target={ref} name="mapa-classificacao" /></>}>
         {groups.length ? (
           <div className="class-stack">
             <Well><div ref={ref}><Treemap aria={`Mapa de classificação: ${where}`} groups={groups} size={size} minN={minN} picked={picked} onPick={choose} /></div></Well>
             <div className="well class-effort">
-              <h3>Esforço × retorno<Info>Compara a fatia das publicações com a fatia do engajamento somado. 2,0× = rende o dobro do volume que ocupa. Considera só publicações com engajamento disponível. Ligue “Outliers” para tirar as publicações muito acima da média da sua rede (veja a dispersão abaixo).</Info></h3>
+              <h3>Esforço × retorno<Info>Compara a fatia das publicações com a fatia do engajamento somado. 2,0× = rende o dobro do volume que ocupa. Considera só publicações com engajamento disponível. Desligue “Outliers” para normalizar as publicações muito acima da média da sua rede: elas continuam contando, mas com o engajamento igual à mediana da rede (veja a dispersão abaixo).</Info></h3>
               <EffortReturn groups={groups} minN={minN} picked={picked} onPick={(g) => { reveal.current = true; choose(g); }} />
-              {hideOutliers && outlierIds.size > 0 && <p className="small muted" style={{ marginTop: 8 }}>{fmtInt(outlierIds.size)} publicações que estouraram na sua rede foram retiradas do mapa, do esforço × retorno e do detalhamento.</p>}
+              {!showOutliers && outlierIds.size > 0 && <p className="small muted" style={{ marginTop: 8 }}>{fmtInt(outlierIds.size)} {outlierIds.size === 1 ? 'outlier normalizado' : 'outliers normalizados'}: no mapa e no esforço × retorno, o engajamento deles foi trocado pela mediana da sua rede. O detalhamento mostra os valores reais.</p>}
               <button type="button" className="scatter-toggle" aria-expanded={showScatter} onClick={() => setShowScatter((v) => !v)}>
                 <span className="fc-chev" aria-hidden>{showScatter ? '▴' : '▾'}</span> {showScatter ? 'Ocultar' : 'Ver'} a dispersão das publicações{levelOutliers > 0 ? ` · ${fmtInt(levelOutliers)} ${levelOutliers === 1 ? 'outlier' : 'outliers'}` : ''}
               </button>

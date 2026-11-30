@@ -378,6 +378,11 @@ button.effort-row:hover { background: #eef6f6; }
 .effort-row.small-n { opacity: .55; }
 .effort-head { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .effort-head span:first-child { text-align: right; }
+.effort-head span:last-child { text-align: right; }
+.effort-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
+.effort-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 4px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font: 700 13.5px var(--font); cursor: pointer; }
+.effort-more:hover { background: #eef6f6; }
+.effort-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .effort-side { display: flex; align-items: center; gap: 8px; min-width: 0; font-variant-numeric: tabular-nums; font-size: 13px; }
 .effort-side.left { justify-content: flex-end; }
 .effort-side i { display: block; height: 14px; max-width: calc(100% - 52px); min-width: 2px; border-radius: 4px; }
