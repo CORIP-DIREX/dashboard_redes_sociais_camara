@@ -51,7 +51,7 @@ def test_negativo_em_contagem_reprova(bruto):
 
 def test_taxa_fora_de_0_100_e_anulada_com_aviso(bruto):
     grande = _multiplicar(bruto, 30)
-    grande.loc[0, "Mtrc - Curtidas"] = 5000  # engajamento >> alcance -> taxa > 100
+    grande.loc[0, "Mtrc - Curtidas"] = 5000  # engajamento >> visualizações -> taxa > 100
     df, _ = _validar(_pronto(grande))
     df = adicionar_metricas(df)
     df, avisos = _validar_taxas(df)

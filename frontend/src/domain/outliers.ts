@@ -7,7 +7,7 @@ import { postEngagement } from './aggregate';
  * z = (engajamento da publicação − média da rede) ÷ desvio padrão amostral da rede.
  * Estourou quando z > 3. Só o lado de cima é marcado. A média e o desvio são os das publicações
  * do recorte (período e filtros) que têm engajamento. Como as redes têm escalas muito diferentes,
- * cada uma tem o seu próprio corte. A base (alcance, visualizações ou impressões) não entra no
+ * cada uma tem o seu próprio corte. A base (visualizações ou impressões) não entra no
  * cálculo: serve só para posicionar a publicação no gráfico de dispersão.
  */
 
@@ -43,10 +43,10 @@ export function networkTrends(points: ScatterPoint[]): Trend[] {
   return [...by.entries()].flatMap(([platform, qs]) => { const t = fitTrend(qs); return t ? [{ platform, ...t }] : []; });
 }
 
-/** Base da taxa da publicação (alcance, visualizações ou impressões), se houver. */
+/** Base da taxa da publicação (visualizações ou impressões), se houver. */
 export function postBase(p: Post): number | null {
   const m = p.metrics;
-  const v = m.erBase === 'reach' ? m.reach : m.erBase === 'views' ? m.views : m.erBase === 'impressions' ? m.impressions : (m.reach ?? m.views ?? m.impressions);
+  const v = m.erBase === 'views' ? m.views : m.erBase === 'impressions' ? m.impressions : (m.views ?? m.impressions);
   return v !== null && v !== undefined && v > 0 ? v : null;
 }
 

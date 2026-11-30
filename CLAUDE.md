@@ -22,7 +22,7 @@ Formato **longo**: uma linha por post, com a rede em `02 - Rede` (ex.: `Rede X`)
 - **Post**: `Post - Link` (chave), `Post - Descrição`, `Projeto?`, `Rede Local Post`, `Ao vivo?`, `Tipo de mídia`, `Tipo Classificação`, `Subtipo Classificação`, `Autor`, `Tag Brandwatch`.
 - **Proposições** (até 2 por post): `Prop N - Sigla`, `Nº Sigla`, `Ano Sigla`, `Ident.`, `link`, `Ementa`, `Tema`.
 - **Conta**: `Seguidores acumulado`, `Seguidores Evolução Novos`.
-- **Métricas comuns**: `Mtrc - Alcance`, `Compartilhar`, `Comentários`, `Curtidas`.
+- **Métricas comuns**: `Mtrc - Alcance`, `Compartilhar`, `Comentários`, `Curtidas`. Apesar do nome, `Mtrc - Alcance` **equivale a visualizações** (decisão da equipe, nov/2026): vira `visualizacoes` no pipeline e "Visualizações" no front. A planilha não traz alcance de contas únicas.
 - **Específicas**: `Instagram - Salvos`; `Stories - *`; `Twitter - Click no link`, `Twitter - Engamento`; `YT & Shorts - *` (impressões, gostei, não gostei, % visualização média, chat).
 - **Calculadas na planilha**: `Mtrc/Calc - Interações`, `Taxa Engajamento`, `Repercussão (Corip)`, `Interação/Alcance/Repercussão Composta`.
 
@@ -37,7 +37,7 @@ Armadilhas já observadas (validar sempre com amostra real):
 ## Regras de negócio (da proposta)
 
 - Engajamento básico = curtidas/reações + comentários/respostas + compartilhamentos/republicações. Salvamentos e outros tipos ficam separados.
-- Taxa de engajamento = engajamento ÷ denominador × 100. Denominador: alcance, ou visualizações/impressões se não houver alcance, **sempre identificado**. Taxa consolidada = Σ numeradores ÷ Σ denominadores, só com bases compatíveis.
+- Taxa de engajamento = engajamento ÷ denominador × 100. Denominador: visualizações (`Mtrc - Alcance`), ou impressões se não houver, **sempre identificado**. Taxa consolidada = Σ numeradores ÷ Σ denominadores, só com bases compatíveis.
 - Variação % = (atual − anterior) ÷ anterior × 100; anterior = 0 → "não calculável". Taxas comparam-se em p.p. Crescimento de seguidores = saldo líquido ÷ seguidores no início × 100.
 - Seguidores somados são vínculos, não pessoas. Alcance somado entre redes não é audiência única. Não misturar alcance, visualizações e impressões num total sem identificação.
 - **KPI principal** (`config/redes.py`): engajamento em todas as redes (decisão da equipe em nov/2026, no lugar dos KPIs por rede da proposta). Rede sem engajamento na planilha usa substituto sinalizado (alcance → impressões → visualizações).

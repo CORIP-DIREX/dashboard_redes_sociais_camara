@@ -10,22 +10,22 @@
     "definicao": "Engajamento ÷ denominador × 100.",
     "fonte": "calculada",
     "unidade": "%",
-    "denominador": "alcance; na falta, impressões; sempre informado em denominador_tipo",
+    "denominador": "visualizações; na falta, impressões; sempre informado em denominador_tipo",
     "agregacao": "Σ numeradores ÷ Σ denominadores, apenas com bases compatíveis (mesmo tipo de denominador)"
   },
-  "alcance": {
-    "definicao": "Valor da coluna 'Mtrc - Alcance' por publicação. ATENÇÃO: o significado exato varia por rede na origem (em YouTube parece visualizações; em X, impressões). Validar com a equipe antes de comparar redes.",
+  "visualizacoes": {
+    "definicao": "Visualizações da publicação. Vem da coluna 'Mtrc - Alcance', que na origem equivale a visualizações (decisão da equipe, nov/2026). A planilha não traz alcance de contas únicas.",
     "fonte": "Mtrc - Alcance",
-    "unidade": "contas",
+    "unidade": "visualizações",
     "denominador": null,
-    "agregacao": "soma por rede (Instagram inclui Stories); somado entre redes não é audiência única; nunca somar com impressões/visualizações"
+    "agregacao": "soma por rede (Instagram inclui Stories); somada entre redes não é audiência única; nunca somar com impressões"
   },
   "impressoes": {
     "definicao": "Exibições da publicação (inclui repetidas). Só YouTube/Shorts trazem a coluna; X/Threads/LinkedIn indisponíveis.",
     "fonte": "YT & Shorts - Impressões",
     "unidade": "exibições",
     "denominador": null,
-    "agregacao": "soma por rede; nunca somar com alcance/visualizações"
+    "agregacao": "soma por rede; nunca somar com visualizações"
   },
   "seguidores": {
     "definicao": "Seguidores acumulados da conta no dia. INDISPONÍVEL: a planilha atual traz a coluna vazia.",
@@ -112,10 +112,10 @@
     "agregacao": "não se agrega"
   },
   "taxa_consolidada": {
-    "definicao": "Σ engajamento ÷ Σ alcance × 100 do grupo (tema × formato × rede). Forma correta de agregar taxas.",
+    "definicao": "Σ engajamento ÷ Σ visualizações × 100 do grupo (tema × formato × rede). Forma correta de agregar taxas.",
     "fonte": "calculada",
     "unidade": "%",
-    "denominador": "alcance",
+    "denominador": "visualizações",
     "agregacao": "não se agrega (já é agregada)"
   }
 }

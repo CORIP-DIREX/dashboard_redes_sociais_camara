@@ -32,7 +32,7 @@ MAPA_COLUNAS = {
     "Seguidores acumulado": "seguidores",
     "Seguidores Evolução Novos": "seguidores_novos",
     # Métricas comuns
-    "Mtrc - Alcance": "alcance",
+    "Mtrc - Alcance": "visualizacoes",  # apesar do nome, equivale a visualizações (equipe, nov/2026)
     "Mtrc - Compartilhar": "compartilhamentos",
     "Mtrc - Comentários": "comentarios",
     "Mtrc - Curtidas": "curtidas",
@@ -51,10 +51,9 @@ MAPA_COLUNAS = {
 
 # Grupos para a tipagem (nomes internos)
 COLUNAS_NUMERICAS = [
-    "seguidores", "seguidores_novos", "alcance", "compartilhamentos", "comentarios",
+    "seguidores", "seguidores_novos", "visualizacoes", "compartilhamentos", "comentarios",
     "curtidas", "salvos", "cliques_link", "engajamento_x", "impressoes", "gostei",
     "nao_gostei", "interacoes_planilha",
-    "visualizacoes",  # sem coluna mapeada ainda: fica NA até a origem trazer (TikTok/Threads)
 ]
 COLUNAS_PERCENTUAIS = ["pct_visualizacao_media", "taxa_planilha"]
 COLUNAS_TEXTO = [

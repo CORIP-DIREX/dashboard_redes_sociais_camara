@@ -17,7 +17,6 @@ export type FormatId =
 
 /** Métricas por publicação / por dia que podem existir (ou não) conforme a rede. */
 export type CountMetric =
-  | 'reach'
   | 'views'
   | 'impressions'
   | 'likes'
@@ -33,7 +32,6 @@ export interface Profile {
 }
 
 export interface PostMetrics {
-  reach: number | null;
   views: number | null;
   impressions: number | null;
   likes: number | null;
@@ -43,7 +41,7 @@ export interface PostMetrics {
   engagement: number | null;
   /** taxa de engajamento (%) calculada pelo pipeline e o denominador usado */
   er: number | null;
-  erBase: 'reach' | 'views' | 'impressions' | null;
+  erBase: 'views' | 'impressions' | null;
   saves: number | null;
   clicks: number | null;
   avgWatchSec: number | null;

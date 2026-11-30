@@ -4,15 +4,17 @@
   Só é calculado com as TRÊS parcelas presentes (`engajamento_completo`); com parcela faltando
   é dado INCOMPLETO (ex.: Stories do Instagram não trazem curtidas) e fica NA, nunca um valor
   menor disfarçado. A soma parcial é guardada em `engajamento_parcial` (não publicada).
-- Taxa = engajamento ÷ denominador × 100; denominador = alcance, senão visualizações, senão
-  impressões (valor > 0), sempre acompanhado de `denominador_tipo`.
-- Nunca soma alcance, visualizações e impressões num total único.
+- Taxa = engajamento ÷ denominador × 100; denominador = visualizações (coluna 'Mtrc - Alcance',
+  que na origem equivale a visualizações), senão impressões (valor > 0), sempre acompanhado de
+  `denominador_tipo`. A planilha não traz alcance de contas únicas.
+- Nunca soma visualizações e impressões num total único.
 """
 import pandas as pd
 
 PARCELAS_ENGAJAMENTO = ["curtidas", "comentarios", "compartilhamentos"]
+# Base das taxas consolidadas (resumo diário e agregado de conteúdos)
+BASE_TAXA_CONSOLIDADA = "visualizações"
 ORDEM_DENOMINADOR = [
-    ("alcance", "alcance"),
     ("visualizacoes", "visualizações"),
     ("impressoes", "impressões"),
 ]
@@ -82,7 +84,7 @@ def _ultimo(serie: pd.Series):
 
 
 COLUNAS_SOMA_DIARIA = [
-    "alcance", "impressoes", "visualizacoes", "curtidas", "comentarios", "compartilhamentos",
+    "visualizacoes", "impressoes", "curtidas", "comentarios", "compartilhamentos",
     "salvos", "cliques_link", "engajamento",
 ]
 
@@ -91,23 +93,23 @@ def resumo_diario(df: pd.DataFrame) -> pd.DataFrame:
     """Rede × dia (data de PUBLICAÇÃO do post; a planilha não traz série diária da conta).
 
     - Somas com `min_count=1`: dia sem nenhum valor fica NA (não 0).
-    - `posts_com_alcance` e `posts_engajamento` são os n que sustentam média/mediana por
+    - `posts_com_visualizacoes` e `posts_engajamento` são os n que sustentam média/mediana por
       publicação (sem diluir por posts que não têm a métrica).
-    - `taxa_num`/`taxa_den`: Σ engajamento ÷ Σ alcance só dos posts com as duas coisas, para o
-      front recalcular a taxa consolidada em qualquer período/granularidade (denominador: alcance).
+    - `taxa_num`/`taxa_den`: Σ engajamento ÷ Σ visualizações só dos posts com as duas coisas, para o
+      front recalcular a taxa consolidada em qualquer período/granularidade.
     - Seguidores: último valor do dia (a planilha atual não os traz: coluna toda NA).
-    - Alcance, impressões e visualizações ficam em colunas separadas (nunca somados entre si).
+    - Visualizações e impressões ficam em colunas separadas (nunca somados entre si).
     """
     d = df.sort_values(["rede", "data", "linha_planilha"]).copy()
-    base_taxa = d["engajamento"].notna() & (d["denominador_tipo"] == "alcance")
+    base_taxa = d["engajamento"].notna() & (d["denominador_tipo"] == BASE_TAXA_CONSOLIDADA)
     d["taxa_num"] = d["engajamento"].where(base_taxa)
     d["taxa_den"] = d["denominador_valor"].where(base_taxa)
-    d["tem_alcance"] = d["alcance"].notna() & d["eh_post"]
+    d["tem_visualizacoes"] = d["visualizacoes"].notna() & d["eh_post"]
     d["tem_engajamento"] = d["engajamento"].notna() & d["eh_post"]
     g = d.groupby(["rede", "data"], sort=True)
     return pd.DataFrame({
         "posts": g["eh_post"].sum(),
-        "posts_com_alcance": g["tem_alcance"].sum(),
+        "posts_com_visualizacoes": g["tem_visualizacoes"].sum(),
         "posts_engajamento": g["tem_engajamento"].sum(),
         "seguidores": g["seguidores"].agg(_ultimo),
         "seguidores_novos": g["seguidores_novos"].agg(_ultimo),
@@ -118,8 +120,8 @@ def resumo_diario(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _taxa_grupo(g: pd.DataFrame) -> tuple[float | None, int]:
-    """Taxa consolidada do grupo: Σ engajamento ÷ Σ alcance (só posts com ambos)."""
-    b = g[g["engajamento"].notna() & (g["denominador_tipo"] == "alcance")]
+    """Taxa consolidada do grupo: Σ engajamento ÷ Σ visualizações (só posts com ambos)."""
+    b = g[g["engajamento"].notna() & (g["denominador_tipo"] == BASE_TAXA_CONSOLIDADA)]
     den = float(b["denominador_valor"].sum()) if len(b) else 0.0
     return (float(b["engajamento"].sum()) / den * 100 if den > 0 else None), int(len(b))
 
@@ -127,13 +129,13 @@ def _taxa_grupo(g: pd.DataFrame) -> tuple[float | None, int]:
 def agregado_conteudos(df: pd.DataFrame) -> pd.DataFrame:
     """Tema × formato × rede (só publicações): n, soma, média e mediana. `n` em todo grupo.
 
-    `taxa_consolidada` = Σ engajamento ÷ Σ alcance (forma correta de agregar taxas);
+    `taxa_consolidada` = Σ engajamento ÷ Σ visualizações (forma correta de agregar taxas);
     `taxa_engajamento_*` são estatísticas das taxas por publicação."""
     posts = df[df["eh_post"]]
     registros = []
     for (tema, formato, rede), g in posts.groupby(["tema", "formato", "rede"], sort=True):
         reg = {"tema": tema, "formato": formato, "rede": rede, "n": int(len(g))}
-        for metrica in ("engajamento", "alcance", "taxa_engajamento"):
+        for metrica in ("engajamento", "visualizacoes", "taxa_engajamento"):
             s = g[metrica].dropna().astype(float)
             reg[f"{metrica}_n"] = int(len(s))
             reg[f"{metrica}_soma"] = float(s.sum()) if len(s) and metrica != "taxa_engajamento" else None

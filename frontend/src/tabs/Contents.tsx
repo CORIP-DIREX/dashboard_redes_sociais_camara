@@ -87,8 +87,8 @@ export function Contents() {
     { id: 'tx', label: 'Taxa', num: true, render: (p) => { const v = postMetric(p, 'er'); const d = erDenominator(p); return v === null ? <span className="nd">{ND}</span> : <span title={`Base: ${d?.base}`}>{fmtPct(v, 2)}</span>; }, sort: (p) => postMetric(p, 'er') },
     { id: 'l', label: 'Link', render: (p) => <a className="link" href={p.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>abrir</a> },
   ];
-  const exportRank = (): Table => ({ name: 'ranking-publicacoes', headers: ['Data', 'Rede', 'Perfil', 'Descrição', 'Formato', 'Formato na planilha', 'Tema', 'Tipo de classificação', 'Subtipo de classificação', 'Projeto?', 'Ao vivo?', 'Alcance', 'Visualizações', 'Impressões', 'Curtidas', 'Comentários', 'Compartilhamentos', 'Salvamentos', 'Cliques no link', 'Engajamento', 'Taxa de engajamento (%)', 'Base da taxa', 'Link', 'Anotação'],
-    rows: ranked.map((p) => [p.date, PLATFORM_BY_ID[p.platform].name, ds.profiles.find((x) => x.id === p.profileId)?.name, p.caption, FORMAT_BY_ID[p.format].name, p.nativeFormat, themeName(p.themeId), p.classification, p.subclassification, p.project, p.live === null ? null : p.live ? 'Sim' : 'Não', p.metrics.reach, p.metrics.views, p.metrics.impressions, p.metrics.likes, p.metrics.comments, p.metrics.shares, p.metrics.saves, p.metrics.clicks, p.metrics.engagement, p.metrics.er, p.metrics.erBase === 'reach' ? 'alcance' : p.metrics.erBase === 'impressions' ? 'impressões' : p.metrics.erBase === 'views' ? 'visualizações' : null, p.url, noteOf(p)?.text ?? null]) });
+  const exportRank = (): Table => ({ name: 'ranking-publicacoes', headers: ['Data', 'Rede', 'Perfil', 'Descrição', 'Formato', 'Formato na planilha', 'Tema', 'Tipo de classificação', 'Subtipo de classificação', 'Projeto?', 'Ao vivo?', 'Visualizações', 'Impressões', 'Curtidas', 'Comentários', 'Compartilhamentos', 'Salvamentos', 'Cliques no link', 'Engajamento', 'Taxa de engajamento (%)', 'Base da taxa', 'Link', 'Anotação'],
+    rows: ranked.map((p) => [p.date, PLATFORM_BY_ID[p.platform].name, ds.profiles.find((x) => x.id === p.profileId)?.name, p.caption, FORMAT_BY_ID[p.format].name, p.nativeFormat, themeName(p.themeId), p.classification, p.subclassification, p.project, p.live === null ? null : p.live ? 'Sim' : 'Não', p.metrics.views, p.metrics.impressions, p.metrics.likes, p.metrics.comments, p.metrics.shares, p.metrics.saves, p.metrics.clicks, p.metrics.engagement, p.metrics.er, p.metrics.erBase === 'impressions' ? 'impressões' : p.metrics.erBase === 'views' ? 'visualizações' : null, p.url, noteOf(p)?.text ?? null]) });
   const exportMatrix = (): Table => ({ name: 'matriz-tema-formato', headers: ['Tema', ...formats.flatMap((f) => [`${f.name} — ${mdef.label}`, `${f.name} — n`])],
     rows: themes.map((t) => [t.name, ...formats.flatMap((f) => { const a = aggregate(cellPosts(t.id, f.id), metric, agg); return [a.value, a.n]; })]) });
 
@@ -157,7 +157,7 @@ function ThemeAcrossNetworks({ all, active, minN, themeSel, setThemeSel }: { all
       <Panel title="Rede × formato para um tema" tools={<><Select label="Tema" value={theme} options={ds.themes.map((t) => ({ id: t.id, label: t.name }))} onChange={setThemeSel} /><Select label="Métrica" value={m} options={[{ id: 'er', label: 'Taxa de engajamento (média)' }, { id: 'kpi', label: 'KPI principal da rede (mediana)' }, { id: 'engagement', label: 'Engajamento (média)' }].map((o) => ({ id: o.id as PostMetricId, label: o.label }))} onChange={setM} /></>}>
         {rows.length ? <HeatTable byRow rowHead="Rede" rows={rows} cols={cols} minN={minN}
           cell={(r, c) => { const a = aggregate(ps.filter((p) => p.platform === r && p.format === c), m, m === 'kpi' ? 'mediana' : 'media'); return { value: a.nValid ? a.value : null, text: fmtMetric(a.value, m), n: a.n }; }} /> : <Empty>Sem publicações deste tema no recorte.</Empty>}
-        <p className="small muted" style={{ marginTop: 8 }}>{mm.label}: valores de redes diferentes têm bases diferentes (alcance, visualizações ou impressões) e não devem ser comparados em valor absoluto.</p>
+        <p className="small muted" style={{ marginTop: 8 }}>{mm.label}: valores de redes diferentes têm bases diferentes (visualizações ou impressões) e não devem ser comparados em valor absoluto.</p>
       </Panel>
     </Section>
   );
@@ -196,7 +196,7 @@ function Pautas({ posts }: { posts: Post[] }) {
             </Well>
           </div>
         )}
-        <p className="small muted" style={{ marginTop: 8 }}>Clique em uma pauta para comparar as versões. As taxas usam a base de cada rede (alcance, visualizações ou impressões).</p>
+        <p className="small muted" style={{ marginTop: 8 }}>Clique em uma pauta para comparar as versões. As taxas usam a base de cada rede (visualizações ou impressões).</p>
       </Panel>
     </Section>
   );

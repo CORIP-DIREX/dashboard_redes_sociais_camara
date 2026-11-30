@@ -60,7 +60,7 @@ const deltaCls = (r: KpiResult) => (r.delta === null || Math.abs(r.delta) < 0.05
 export function SectionCard({ main, others, title, support, principal }: { main: KpiResult; others: KpiResult[]; title: string; support: string; principal?: boolean }) {
   return (
     <div className="plat-card" style={{ borderTopColor: 'var(--mint)' }}>
-      <h4><span className="badge" style={{ fontSize: 15 }}><i className="dot" style={{ background: 'var(--mint)' }} />{title}</span>{principal && <span className="pill req">KPI principal</span>}</h4>
+      <h4><span className="badge" style={{ fontSize: 16 }}><i className="dot" style={{ background: 'var(--mint)' }} />{title}</span>{principal && <span className="pill req">KPI principal</span>}</h4>
       <span className="small muted">{principal ? 'KPI principal: ' : ''}{main.def.label}</span>
       <span className="big">{fmtKpi(main.value, main.def.fmt)}</span>
       {main.value !== null && <span className={`k-delta ${deltaCls(main)}`}>{deltaTxt(main)}</span>}

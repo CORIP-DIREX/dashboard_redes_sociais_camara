@@ -15,14 +15,14 @@ export const EMPTY_SELECTION: Selection = { platforms: [], profileIds: [], theme
 export const activePlatforms = (s: Selection): PlatformId[] => (s.platforms.length ? s.platforms : PLATFORM_IDS);
 export const hasContentFilter = (s: Selection) => s.themeIds.length > 0 || s.formats.length > 0 || s.paid !== 'all';
 
-export type ErBase = 'reach' | 'views' | 'impressions';
+export type ErBase = 'views' | 'impressions';
 
 type SeriesKey =
-  | 'reach' | 'views' | 'impressions' | 'likes' | 'comments' | 'shares' | 'saves' | 'clicks'
-  | 'posts' | 'postsReach' | 'postsViews' | 'postsImpr' | 'postsEng' | 'engagement' | 'erNum' | 'erDen'
+  | 'views' | 'impressions' | 'likes' | 'comments' | 'shares' | 'saves' | 'clicks'
+  | 'posts' | 'postsViews' | 'postsImpr' | 'postsEng' | 'engagement' | 'erNum' | 'erDen'
   | 'followers' | 'newF' | 'lostF' | 'net';
 
-const KEYS: SeriesKey[] = ['reach', 'views', 'impressions', 'likes', 'comments', 'shares', 'saves', 'clicks', 'posts', 'postsReach', 'postsViews', 'postsImpr', 'postsEng', 'engagement', 'erNum', 'erDen', 'followers', 'newF', 'lostF', 'net'];
+const KEYS: SeriesKey[] = ['views', 'impressions', 'likes', 'comments', 'shares', 'saves', 'clicks', 'posts', 'postsViews', 'postsImpr', 'postsEng', 'engagement', 'erNum', 'erDen', 'followers', 'newF', 'lostF', 'net'];
 
 export interface DailyTable {
   sel: Selection;
@@ -61,10 +61,9 @@ export function buildTable(ds: Dataset, sel: Selection): DailyTable {
   const platforms = activePlatforms(sel);
   const plats = new Set(platforms);
   const s = Object.fromEntries(KEYS.map((k) => [k, new Float64Array(DAYS)])) as Record<SeriesKey, Float64Array>;
-  // Taxa consolidada só entre bases compatíveis: usa a base (alcance › visualizações › impressões) que alguma rede do recorte tem,
+  // Taxa consolidada só entre bases compatíveis: usa a base (visualizações › impressões) que alguma rede do recorte tem,
   // e soma apenas publicações cuja taxa (do pipeline) foi calculada com essa mesma base.
-  const erBase: ErBase | null = platforms.some((p) => PLATFORM_BY_ID[p].available.er && PLATFORM_BY_ID[p].available.reach) ? 'reach'
-    : platforms.some((p) => PLATFORM_BY_ID[p].available.er && PLATFORM_BY_ID[p].available.views) ? 'views'
+  const erBase: ErBase | null = platforms.some((p) => PLATFORM_BY_ID[p].available.er && PLATFORM_BY_ID[p].available.views) ? 'views'
     : platforms.some((p) => PLATFORM_BY_ID[p].available.er && PLATFORM_BY_ID[p].available.impressions) ? 'impressions' : null;
   const erPlatforms = erBase ? platforms.filter((p) => PLATFORM_BY_ID[p].available.er && PLATFORM_BY_ID[p].available[erBase]) : [];
 
@@ -74,7 +73,6 @@ export function buildTable(ds: Dataset, sel: Selection): DailyTable {
     if (d < 0 || d >= DAYS) continue;
     const mt = p.metrics;
     s.posts[d] += 1;
-    if (mt.reach !== null) { s.reach[d] += mt.reach; s.postsReach[d] += 1; }
     if (mt.views !== null) { s.views[d] += mt.views; s.postsViews[d] += 1; }
     if (mt.impressions !== null) { s.impressions[d] += mt.impressions; s.postsImpr[d] += 1; }
     if (mt.likes !== null) s.likes[d] += mt.likes;

@@ -19,7 +19,7 @@ COLUNAS_PUBLICACAO = [
     "data", "rede", "perfil", "link", "formato", "formato_nativo", "colab", "ao_vivo",
     "tema", "tema_secundario", "tipo_classificacao", "subtipo_classificacao",
     "projeto",
-    "alcance", "impressoes", "visualizacoes", "curtidas", "comentarios", "compartilhamentos",
+    "visualizacoes", "impressoes", "curtidas", "comentarios", "compartilhamentos",
     "salvos", "cliques_link", "engajamento", "engajamento_completo", "taxa_engajamento",
     "denominador_tipo", "descricao",
 ]

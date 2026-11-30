@@ -25,7 +25,7 @@ SEM_TEMA = "Sem tema"
 SEM_FORMATO = "Não informado"
 
 _COLUNAS_METRICA = [
-    "alcance", "impressoes", "visualizacoes", "curtidas", "comentarios", "compartilhamentos",
+    "visualizacoes", "impressoes", "curtidas", "comentarios", "compartilhamentos",
     "salvos", "cliques_link", "engajamento_x", "gostei", "nao_gostei",
 ]
 _RE_COLAB = re.compile(r"\s*-\s*colab\s*$", re.IGNORECASE)

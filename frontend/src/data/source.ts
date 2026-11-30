@@ -38,7 +38,7 @@ interface PostRow {
   data: string; rede: string; perfil: string | null; link: string; formato: string | null; formato_nativo: string | null;
   colab: boolean | null; ao_vivo: boolean | null; tema: string | null; tema_secundario: string | null;
   tipo_classificacao: string | null; subtipo_classificacao?: string | null; projeto: string | null;
-  alcance: number | null; impressoes: number | null; visualizacoes: number | null;
+  impressoes: number | null; visualizacoes: number | null;
   curtidas: number | null; comentarios: number | null; compartilhamentos: number | null; salvos: number | null; cliques_link: number | null;
   engajamento: number | null; engajamento_completo: boolean | null; taxa_engajamento: number | null; denominador_tipo: string | null;
   descricao: string | null;
@@ -51,7 +51,8 @@ const TEMAS_BASE = [
   'Educação, cultura e esportes', 'Meio ambiente e energia', 'Política e administração pública', 'Relações exteriores', 'Saúde',
   'Segurança', 'Trabalho, previdência e assistência',
 ];
-const DENOMINADOR: Record<string, 'reach' | 'views' | 'impressions'> = { alcance: 'reach', visualizacoes: 'views', impressoes: 'impressions' };
+/** `denominador_tipo` do pipeline (com acento) → base interna; aceita também a grafia sem acento. */
+const DENOMINADOR: Record<string, 'views' | 'impressions'> = { 'visualizações': 'views', visualizacoes: 'views', 'impressões': 'impressions', impressoes: 'impressions' };
 
 async function getJson<T>(base: string, path: string): Promise<T> {
   const r = await fetch(`${base}/${path}`, { cache: 'no-cache' });
@@ -134,7 +135,7 @@ export class PipelineDataSource implements DataSource {
           campaign: null, paid: false, durationSec: null, editorialId: '',
           classification: r.tipo_classificacao, subclassification: r.subtipo_classificacao ?? null, project: r.projeto, live: r.ao_vivo, colab: !!r.colab, nativeFormat: r.formato_nativo,
           metrics: {
-            reach: r.alcance, views: r.visualizacoes, impressions: r.impressoes,
+            views: r.visualizacoes, impressions: r.impressoes,
             likes: r.curtidas, comments: r.comentarios, shares: r.compartilhamentos, saves: r.salvos, clicks: r.cliques_link,
             engagement: r.engajamento_completo === false ? null : r.engajamento,
             er: erBase ? r.taxa_engajamento : null, erBase,

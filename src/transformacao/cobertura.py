@@ -9,14 +9,15 @@ from config.redes import KPI_PRINCIPAL, KPI_SUBSTITUTO_PADRAO, KPI_SUBSTITUTOS, 
 from src import config
 
 METRICAS_COBERTURA = [
-    "alcance", "impressoes", "visualizacoes", "curtidas", "comentarios", "compartilhamentos",
+    "visualizacoes", "impressoes", "curtidas", "comentarios", "compartilhamentos",
     "salvos", "cliques_link", "seguidores", "seguidores_novos", "engajamento", "taxa_engajamento",
 ]
 
 # O que a proposta pede e a planilha atual NÃO traz (revisar quando a origem mudar).
 LIMITACOES_FIXAS = [
     "Seguidores, novos seguidores, perdas e saldo líquido: colunas vazias na planilha; cartões e série de seguidores indisponíveis.",
-    "Visualizações, tempo assistido, retenção e conclusão: sem coluna na planilha (só 1 valor em '% visualização média').",
+    "Alcance (contas únicas): a planilha não traz; a coluna 'Mtrc - Alcance' equivale a visualizações e é tratada como tal.",
+    "Tempo assistido, retenção e conclusão: sem coluna na planilha (só 1 valor em '% visualização média').",
     "Aba Público (faixa etária, gênero, localização, horários): sem dados demográficos na planilha.",
     "Hora da publicação, duração do vídeo, campanha e natureza orgânica/paga: ausentes na planilha.",
     "Série diária da conta: a planilha traz um registro por publicação; o resumo diário agrega por data de publicação.",

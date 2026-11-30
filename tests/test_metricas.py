@@ -16,13 +16,13 @@ def _base(bruto):
 
 def test_engajamento_e_taxa_com_denominador(bruto):
     df = _base(bruto)
-    ig = df[df["link"] == "https://ig.com/1"].iloc[0]  # 10+2+3 (salvos fora) sobre alcance 100
+    ig = df[df["link"] == "https://ig.com/1"].iloc[0]  # 10+2+3 (salvos fora) sobre 'Mtrc - Alcance' 100 (= visualizações)
     assert ig["engajamento"] == 15
-    assert ig["denominador_tipo"] == "alcance"
+    assert ig["denominador_tipo"] == "visualizações"
     assert ig["taxa_engajamento"] == 15.0
 
 
-def test_sem_alcance_usa_impressoes_e_sem_parcelas_fica_na(bruto):
+def test_sem_visualizacoes_usa_impressoes_e_sem_parcelas_fica_na(bruto):
     df = _base(bruto)
     bs = df[df["link"] == "https://bs.com/1"].iloc[0]
     assert pd.isna(bs["engajamento"])            # NA, não 0
@@ -44,10 +44,10 @@ def test_taxa_consolidada_so_com_bases_compativeis():
     df = pd.DataFrame({
         "engajamento": pd.array([10, 20], dtype="Float64"),
         "denominador_valor": pd.array([100, 300], dtype="Float64"),
-        "denominador_tipo": ["alcance", "alcance"],
+        "denominador_tipo": ["visualizações", "visualizações"],
     })
     r = taxa_consolidada(df)
-    assert r["taxa"] == 30 / 400 * 100 and r["denominador_tipo"] == "alcance"
+    assert r["taxa"] == 30 / 400 * 100 and r["denominador_tipo"] == "visualizações"
     df.loc[1, "denominador_tipo"] = "impressões"
     r = taxa_consolidada(df)
     assert r["taxa"] is None and "incompat" in r["motivo"]

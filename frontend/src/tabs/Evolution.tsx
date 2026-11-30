@@ -27,7 +27,7 @@ export function Evolution() {
   const autoGran: Granularity = rangeLen(range) <= 45 ? 'dia' : rangeLen(range) <= 200 ? 'semana' : 'mes';
   const [granPick, setGranPick] = useState<Granularity | null>(null);
   const gran = granPick ?? autoGran;
-  const [metrics, setMetrics] = useState<EvoMetric[]>(['engagement', 'reach', 'er']);
+  const [metrics, setMetrics] = useState<EvoMetric[]>(['engagement', 'views', 'er']);
   const [byNet, setByNet] = useState(false);
   const [compare, setCompare] = useState(true);
   const [selIdx, setSelIdx] = useState<number | null>(null);
@@ -187,7 +187,7 @@ function BucketDetail({ start, end, onOpenPost }: { start: number; end: number; 
           <div key={p.id} className={`post-item${noteOf(p) ? ' annotated' : ''}`}>
             <span className="flex between"><span className="flex"><PlatformBadge id={p.platform} />{noteOf(p) && <span className="annot">Anotação</span>}</span><span className="small muted">{fmtDMY(p.day)} · {FORMAT_BY_ID[p.format].name}</span></span>
             <button className="t link" style={{ textAlign: 'left', background: 'none', border: 0, padding: 0 }} onClick={() => onOpenPost(p.id)}>{p.title}</button>
-            <span className="small">Engajamento: <b>{postEngagement(p) === null ? ND : fmtInt(postEngagement(p) as number)}</b> · alcance: <b>{p.metrics.reach === null ? ND : fmtCompact(p.metrics.reach)}</b> · <a className="link" href={p.url} target="_blank" rel="noopener noreferrer">abrir link</a></span>
+            <span className="small">Engajamento: <b>{postEngagement(p) === null ? ND : fmtInt(postEngagement(p) as number)}</b> · visualizações: <b>{p.metrics.views === null ? ND : fmtCompact(p.metrics.views)}</b> · <a className="link" href={p.url} target="_blank" rel="noopener noreferrer">abrir link</a></span>
             {noteOf(p) && <span className="small" style={{ color: '#4a2c93' }}><b>Anotação:</b> {short(noteOf(p)!.text)}</span>}
           </div>
         ))}
@@ -211,10 +211,10 @@ function NetworkKpis() {
     const s2 = { ...sel, platforms: [p] };
     const t = buildTable(ds, s2);
     const main = computeKpi(ds, s2, principalId(p), range, prev, benchDays, false);
-    return { p, t, main, followers: evalKpi('followers', t, range.start, range.end), posts: evalKpi('posts', t, range.start, range.end), reach: evalKpi('reach', t, range.start, range.end), er: evalKpi('er', t, range.start, range.end), net: evalKpi('net', t, range.start, range.end) };
+    return { p, t, main, followers: evalKpi('followers', t, range.start, range.end), posts: evalKpi('posts', t, range.start, range.end), views: evalKpi('views', t, range.start, range.end), er: evalKpi('er', t, range.start, range.end), net: evalKpi('net', t, range.start, range.end) };
   });
   const [kpiPick, setKpiPick] = useState<KpiId | null>(null);
-  const options: KpiId[] = net ? ([principalId(net), 'reach', 'views', 'impressions', 'engagement', 'er'] as KpiId[]).filter((k, i, a) => a.indexOf(k) === i && KPI_BY_ID[k].covers(net)) : [];
+  const options: KpiId[] = net ? ([principalId(net), 'views', 'impressions', 'engagement', 'er'] as KpiId[]).filter((k, i, a) => a.indexOf(k) === i && KPI_BY_ID[k].covers(net)) : [];
   const kpi = kpiPick && options.includes(kpiPick) ? kpiPick : options[0];
   const wk = useMemo(() => {
     if (!net || !kpi) return null;
@@ -241,8 +241,8 @@ function NetworkKpis() {
                 <li><span>Seguidores</span><b>{c.followers === null ? ND : fmtCompact(c.followers)}</b></li>
                 <li><span>Saldo líquido</span><b>{c.net === null ? ND : fmtCompact(c.net)}</b></li>
                 <li><span>Publicações</span><b>{c.posts === null ? ND : fmtInt(c.posts)}</b></li>
-                <li><span>Alcance</span><b>{c.reach === null ? ND : fmtCompact(c.reach)}</b></li>
-                <li><span>Taxa de engaj. {c.t.erBase ? `(${c.t.erBase === 'reach' ? 'alcance' : c.t.erBase === 'views' ? 'visual.' : 'impr.'})` : ''}</span><b>{c.er === null ? ND : fmtPct(c.er, 2)}</b></li>
+                <li><span>Visualizações</span><b>{c.views === null ? ND : fmtCompact(c.views)}</b></li>
+                <li><span>Taxa de engaj. {c.t.erBase ? `(${c.t.erBase === 'views' ? 'visual.' : 'impr.'})` : ''}</span><b>{c.er === null ? ND : fmtPct(c.er, 2)}</b></li>
               </ul>
               <span className="small muted">Apoio: {info.support}</span>
             </button>

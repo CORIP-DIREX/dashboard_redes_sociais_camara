@@ -76,21 +76,21 @@ export function SmallMultiples({ labels, rows, markers = [], selected, onSelect,
           return (
             <g key={row.id}>
               <rect x={L - 14} y={top - 21} width={10} height={10} rx={2} fill={row.color} />
-              <text x={L} y={top - 9} fontSize={12.5} fontWeight={800} fill="#07333a">{row.label}</text>
+              <text x={L} y={top - 9} fontSize={13.5} fontWeight={800} fill="#07333a">{row.label}</text>
               <rect x={L} y={top} width={W - L - R} height={PLOT} fill="#fff" stroke="#dbe7e8" />
               {gaps.map(([a, b]) => {
                 const x0 = Math.max(L, x(a) - slot / 2), x1 = Math.min(W - R, x(b) + slot / 2);
                 return (
                   <g key={`g-${a}`}>
                     <rect x={x0} y={top} width={x1 - x0} height={PLOT} fill={`url(#${hatch})`}><title>{`Sem dados: ${labels[a]}${b > a ? ` a ${labels[b]}` : ''}`}</title></rect>
-                    {x1 - x0 > 54 && <text x={(x0 + x1) / 2} y={top + PLOT / 2 + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="#5b7a80">sem dados</text>}
+                    {x1 - x0 > 54 && <text x={(x0 + x1) / 2} y={top + PLOT / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={700} fill="#5b7a80">sem dados</text>}
                   </g>
                 );
               })}
               {ticks.map((t, i) => (
                 <g key={i}>
                   <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#d5e3e5" strokeDasharray="3 4" />
-                  {i !== 1 && <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="#4f6b70">{row.fmt(t)}</text>}
+                  {i !== 1 && <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize={12} fill="#4f6b70">{row.fmt(t)}</text>}
                 </g>
               ))}
               {markers.map((m) => <line key={`m-${m.index}-${m.label}`} x1={x(m.index)} x2={x(m.index)} y1={top} y2={bottom} stroke="#7a56d6" strokeOpacity={0.3} strokeDasharray="2 3" />)}
@@ -103,7 +103,7 @@ export function SmallMultiples({ labels, rows, markers = [], selected, onSelect,
             </g>
           );
         })}
-        {labels.map((lb, i) => (i % every === 0 ? <text key={i} x={x(i)} y={H - 12} textAnchor="middle" fontSize={12} fill="#4f6b70">{lb}</text> : null))}
+        {labels.map((lb, i) => (i % every === 0 ? <text key={i} x={x(i)} y={H - 12} textAnchor="middle" fontSize={13} fill="#4f6b70">{lb}</text> : null))}
         {markers.map((m) => <path key={`d-${m.index}-${m.label}`} d={`M${x(m.index)},${H - AXIS + 2} l5,5 l-5,5 l-5,-5 z`} fill="#7a56d6"><title>{m.label}</title></path>)}
       </svg>
       {hover !== null && (

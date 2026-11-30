@@ -5,9 +5,9 @@ import { LAST_DAY, rangeLen, type Range } from './dates';
 
 export type KpiId =
   | 'followers' | 'newF' | 'lost' | 'net' | 'growth'
-  | 'reach' | 'views' | 'impressions' | 'posts'
+  | 'views' | 'impressions' | 'posts'
   | 'likes' | 'comments' | 'shares' | 'saves' | 'engagement'
-  | 'er' | 'reachPerPost' | 'viewsPerPost' | 'imprPerPost' | 'engPerPost' | 'reachPerFollower';
+  | 'er' | 'viewsPerPost' | 'imprPerPost' | 'engPerPost' | 'viewsPerFollower';
 
 export type ValueFormat = 'int' | 'pct' | 'compact';
 export interface KpiDef {
@@ -35,8 +35,7 @@ export const KPI_DEFS: KpiDef[] = [
   { id: 'lost', label: 'Perdas de seguidores', group: 'audiencia', fmt: 'compact', delta: 'pct', accountLevel: true, covers: (p) => PLATFORM_BY_ID[p].hasLost },
   { id: 'net', label: 'Saldo líquido', group: 'audiencia', fmt: 'compact', delta: 'pct', accountLevel: true, covers: fol },
   { id: 'growth', label: 'Crescimento de seguidores', group: 'audiencia', fmt: 'pct', delta: 'pp', accountLevel: true, covers: fol },
-  { id: 'reach', label: 'Alcance', group: 'distribuicao', fmt: 'compact', delta: 'pct', covers: av('reach'), hint: 'Alcance somado entre redes não representa audiência única.' },
-  { id: 'views', label: 'Visualizações', group: 'distribuicao', fmt: 'compact', delta: 'pct', covers: av('views') },
+  { id: 'views', label: 'Visualizações', group: 'distribuicao', fmt: 'compact', delta: 'pct', covers: av('views'), hint: "Coluna 'Mtrc - Alcance' da planilha, que equivale a visualizações. Somadas entre redes não representam audiência única." },
   { id: 'impressions', label: 'Impressões', group: 'distribuicao', fmt: 'compact', delta: 'pct', covers: av('impressions') },
   { id: 'posts', label: 'Publicações', group: 'distribuicao', fmt: 'int', delta: 'pct', covers: () => true },
   { id: 'likes', label: 'Curtidas / reações', group: 'interacoes', fmt: 'compact', delta: 'pct', covers: av('likes') },
@@ -44,12 +43,11 @@ export const KPI_DEFS: KpiDef[] = [
   { id: 'shares', label: 'Compartilhamentos / republicações', group: 'interacoes', fmt: 'compact', delta: 'pct', covers: av('shares') },
   { id: 'saves', label: 'Salvamentos', group: 'interacoes', fmt: 'compact', delta: 'pct', covers: av('saves'), hint: 'Exibidos à parte do engajamento básico.' },
   { id: 'engagement', label: 'Engajamento total', group: 'interacoes', fmt: 'compact', delta: 'pct', covers: av('engagement'), hint: 'Curtidas/reações + comentários/respostas + compartilhamentos/republicações.' },
-  { id: 'er', label: 'Taxa de engajamento', group: 'eficiencia', fmt: 'pct', delta: 'pp', covers: av('er'), hint: 'Engajamento ÷ alcance (base informada pelo pipeline) × 100; consolidada só entre redes com a mesma base.' },
-  { id: 'reachPerPost', label: 'Alcance por publicação', group: 'eficiencia', fmt: 'compact', delta: 'pct', covers: av('reach') },
+  { id: 'er', label: 'Taxa de engajamento', group: 'eficiencia', fmt: 'pct', delta: 'pp', covers: av('er'), hint: 'Engajamento ÷ visualizações (base informada pelo pipeline) × 100; consolidada só entre redes com a mesma base.' },
   { id: 'viewsPerPost', label: 'Visualizações por publicação', group: 'eficiencia', fmt: 'compact', delta: 'pct', covers: av('views') },
   { id: 'imprPerPost', label: 'Impressões por publicação', group: 'eficiencia', fmt: 'compact', delta: 'pct', covers: av('impressions') },
   { id: 'engPerPost', label: 'Engajamento por publicação', group: 'eficiencia', fmt: 'compact', delta: 'pct', covers: av('engagement'), hint: 'Média entre as publicações com engajamento completo.' },
-  { id: 'reachPerFollower', label: 'Alcance/Seguidores', group: 'eficiencia', fmt: 'pct', delta: 'pp', covers: (p) => PLATFORM_BY_ID[p].available.reach && fol(p), hint: 'Alcance médio por publicação ÷ seguidores no fim do período.' },
+  { id: 'viewsPerFollower', label: 'Visualizações/Seguidores', group: 'eficiencia', fmt: 'pct', delta: 'pp', covers: (p) => PLATFORM_BY_ID[p].available.views && fol(p), hint: 'Visualizações médias por publicação ÷ seguidores no fim do período.' },
 ];
 export const KPI_BY_ID = Object.fromEntries(KPI_DEFS.map((k) => [k.id, k])) as Record<KpiId, KpiDef>;
 
@@ -67,7 +65,6 @@ export function evalKpi(id: KpiId, t: DailyTable, a: number, b: number): number 
     case 'net': return S('net');
     case 'growth': { const start = a > 0 ? t.s.followers[a - 1] : t.s.followers[0] - t.s.net[0]; return div(S('net'), start) === null ? null : (S('net') / start) * 100; }
     // sem nenhuma publicação com a métrica no recorte = indisponível (n/d), não zero
-    case 'reach': return S('postsReach') ? S('reach') : null;
     case 'views': return S('postsViews') ? S('views') : null;
     case 'impressions': return S('postsImpr') ? S('impressions') : null;
     case 'posts': return S('posts');
@@ -77,11 +74,10 @@ export function evalKpi(id: KpiId, t: DailyTable, a: number, b: number): number 
     case 'saves': return S('saves');
     case 'engagement': return S('postsEng') ? S('engagement') : null;
     case 'er': { const r = div(S('erNum'), S('erDen')); return r === null ? null : r * 100; }
-    case 'reachPerPost': return div(S('reach'), S('postsReach'));
     case 'viewsPerPost': return div(S('views'), S('postsViews'));
     case 'imprPerPost': return div(S('impressions'), S('postsImpr'));
     case 'engPerPost': return div(S('engagement'), S('postsEng'));
-    case 'reachPerFollower': { const per = div(S('reach'), S('postsReach')); const f = t.s.followers[Math.min(b, LAST_DAY)]; return per === null || !f ? null : (per / f) * 100; }
+    case 'viewsPerFollower': { const per = div(S('views'), S('postsViews')); const f = t.s.followers[Math.min(b, LAST_DAY)]; return per === null || !f ? null : (per / f) * 100; }
   }
 }
 
@@ -125,7 +121,7 @@ export interface KpiResult {
 
 const medianOf = (posts: Post[], pick: (p: Post) => number | null) => median(posts.map(pick).filter((v): v is number => v !== null));
 const MEDIAN_PICK: Partial<Record<KpiId, (p: Post) => number | null>> = {
-  reach: (p) => p.metrics.reach, views: (p) => p.metrics.views, impressions: (p) => p.metrics.impressions, engagement: (p) => postEngagement(p),
+  views: (p) => p.metrics.views, impressions: (p) => p.metrics.impressions, engagement: (p) => postEngagement(p),
 };
 
 export function computeKpi(ds: Dataset, sel: Selection, id: KpiId, r: Range, prev: Range, refDays: number, withMedian = true): KpiResult {

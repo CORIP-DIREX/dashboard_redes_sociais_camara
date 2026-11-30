@@ -15,7 +15,7 @@ import type { Table } from '../utils/export';
 
 const SHARE_METRICS: { id: KpiId; label: string }[] = [
   { id: 'engagement', label: 'Engajamento total' }, { id: 'posts', label: 'Publicações' }, { id: 'followers', label: 'Seguidores atuais' },
-  { id: 'newF', label: 'Novos seguidores' }, { id: 'reach', label: 'Alcance (soma de vínculos, ≠ audiência única)' }, { id: 'views', label: 'Visualizações' }, { id: 'impressions', label: 'Impressões' },
+  { id: 'newF', label: 'Novos seguidores' }, { id: 'views', label: 'Visualizações (soma entre redes ≠ audiência única)' }, { id: 'impressions', label: 'Impressões' },
 ];
 
 export function Overview() {
@@ -29,12 +29,12 @@ export function Overview() {
     const r = computeKpi(ds, { ...sel, platforms: [p] }, c.main, range, prev, benchDays, false);
     return { name: PLATFORM_BY_ID[p].name, value: r.value, delta: r.delta };
   })])) as Record<string, NetRow[]>, [ds, sel, range, prev.start, benchDays, plats.join()]);
-  const SHORT: Record<string, string> = { audiencia: 'Audiência', distribuicao: 'Alcance', interacoes: 'Interações', eficiencia: 'Eficiência' };
+  const SHORT: Record<string, string> = { audiencia: 'Audiência', distribuicao: 'Visualizações', interacoes: 'Interações', eficiencia: 'Eficiência' };
   const SUPPORT: Record<string, string> = {
     audiencia: 'seguidores atuais, perdas, saldo líquido e crescimento',
-    distribuicao: 'alcance, visualizações, impressões e publicações',
+    distribuicao: 'visualizações, impressões e publicações',
     interacoes: 'curtidas, comentários, compartilhamentos e salvamentos',
-    eficiencia: 'médias por publicação, taxa de engajamento e alcance/seguidores',
+    eficiencia: 'médias por publicação, taxa de engajamento e visualizações/seguidores',
   };
 
   return (
@@ -101,7 +101,7 @@ function CompareSection() {
     return {
       p, main, followers: evalKpi('followers', t, range.start, range.end), newF: PLATFORM_BY_ID[p].hasNewFollowers ? evalKpi('newF', t, range.start, range.end) : null,
       posts: evalKpi('posts', t, range.start, range.end), eng: evalKpi('engagement', t, range.start, range.end), er: evalKpi('er', t, range.start, range.end),
-      erBase: t.erBase === 'reach' ? 'alcance' : t.erBase === 'views' ? 'visualizações' : t.erBase === 'impressions' ? 'impressões' : '', medianMain: med, delta: main.delta,
+      erBase: t.erBase === 'views' ? 'visualizações' : t.erBase === 'impressions' ? 'impressões' : '', medianMain: med, delta: main.delta,
     };
   }), [ds, sel, range, prev.start, benchDays]);
 

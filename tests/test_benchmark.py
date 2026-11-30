@@ -10,7 +10,7 @@ def _df(datas_valores):
         "eh_post": True,
         "engajamento": pd.array([v for _, v in datas_valores], dtype="Float64"),
         "taxa_engajamento": pd.array([v for _, v in datas_valores], dtype="Float64"),
-        "alcance": pd.array([v for _, v in datas_valores], dtype="Float64"),
+        "visualizacoes": pd.array([v for _, v in datas_valores], dtype="Float64"),
     })
 
 

@@ -215,11 +215,11 @@ export function PostDetail({ post: p, onChange }: { post: Post; onChange: (p: Po
       <NoteEditor key={p.id} link={p.url} title="Anotação" />
       <h4 style={{ margin: '16px 0 4px' }}>Desempenho</h4>
       <dl className="kv">
-        {row('Alcance', m.reach)}{row('Visualizações', m.views)}{row('Impressões', m.impressions)}
+        {row('Visualizações', m.views)}{row('Impressões', m.impressions)}
         {row('Curtidas / reações', m.likes)}{row('Comentários / respostas', m.comments)}{row('Compartilhamentos', m.shares)}
         {row('Salvamentos', m.saves)}{row('Cliques', m.clicks)}
         {row('Engajamento total', eng)}
-        {row('Taxa de engajamento', er === null || !den ? null : `${er.toFixed(2).replace('.', ',')}% (base: ${den.base === 'reach' ? 'alcance' : den.base === 'views' ? 'visualizações' : 'impressões'})`)}
+        {row('Taxa de engajamento', er === null || !den ? null : `${er.toFixed(2).replace('.', ',')}% (base: ${den.base === 'views' ? 'visualizações' : 'impressões'})`)}
         {p.durationSec && <>{row('Tempo médio assistido', m.avgWatchSec === null ? null : `${m.avgWatchSec.toFixed(0)} s`)}{row('Retenção', m.retention === null ? null : `${(m.retention * 100).toFixed(1).replace('.', ',')}%`)}{row('Conclusão', m.completion === null ? null : `${(m.completion * 100).toFixed(1).replace('.', ',')}%`)}</>}
       </dl>
       {versions.length > 0 && (
@@ -242,12 +242,12 @@ export function PostDetail({ post: p, onChange }: { post: Post; onChange: (p: Po
 
 /* ---------------------- metodologia ---------------------- */
 const COV_COLS: { k: string; l: string }[] = [
-  { k: 'alcance', l: 'Alcance' }, { k: 'impressoes', l: 'Impressões' }, { k: 'visualizacoes', l: 'Visualizações' },
+  { k: 'visualizacoes', l: 'Visualizações' }, { k: 'impressoes', l: 'Impressões' },
   { k: 'curtidas', l: 'Curtidas' }, { k: 'comentarios', l: 'Coment.' }, { k: 'compartilhamentos', l: 'Compart.' },
   { k: 'salvos', l: 'Salvos' }, { k: 'cliques_link', l: 'Cliques' }, { k: 'engajamento', l: 'Engajamento' },
   { k: 'taxa_engajamento', l: 'Taxa' }, { k: 'seguidores', l: 'Seguidores' },
 ];
-const KPI_NOME: Record<string, string> = { alcance: 'Alcance', visualizacoes: 'Visualizações', impressoes: 'Impressões', engajamento: 'Engajamento' };
+const KPI_NOME: Record<string, string> = { visualizacoes: 'Visualizações', impressoes: 'Impressões', engajamento: 'Engajamento' };
 
 export function MethodModal() {
   const { ds, methodOpen, setMethodOpen } = useStore();

@@ -6,7 +6,7 @@ import pandas as pd
 from src import config
 
 COLUNAS_NAO_NEGATIVAS = [
-    "alcance", "impressoes", "curtidas", "comentarios", "compartilhamentos", "salvos",
+    "visualizacoes", "impressoes", "curtidas", "comentarios", "compartilhamentos", "salvos",
 ]
 EXEMPLOS = 5
 

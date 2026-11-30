@@ -1,7 +1,7 @@
 """Redes, ordem de exibição e KPI principal por rede.
 
 O KPI principal de todas as redes é o engajamento (decisão da equipe em nov/2026; substitui os
-KPIs por rede da proposta, como alcance no Instagram). `kpi` é o nome interno da medida.
+KPIs por rede da proposta). `kpi` é o nome interno da medida.
 """
 
 # Prefixo/variações da origem -> nome canônico
@@ -38,4 +38,4 @@ REDES_ESCOPO = ["Instagram", "Facebook", "TikTok", "X", "Threads", "Bluesky", "L
 # Quando a planilha não traz engajamento para a rede, usa-se o primeiro substituto com dado,
 # SEMPRE sinalizado como substituto (`kpi_por_rede` no benchmark.json).
 KPI_SUBSTITUTOS: dict[str, list[str]] = {}
-KPI_SUBSTITUTO_PADRAO = ["alcance", "impressoes", "visualizacoes"]
+KPI_SUBSTITUTO_PADRAO = ["visualizacoes", "impressoes"]

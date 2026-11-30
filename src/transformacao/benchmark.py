@@ -13,7 +13,7 @@
 """
 import pandas as pd
 
-METRICAS = ["engajamento", "taxa_engajamento", "alcance"]
+METRICAS = ["engajamento", "taxa_engajamento", "visualizacoes"]
 N_MINIMO = 5
 
 

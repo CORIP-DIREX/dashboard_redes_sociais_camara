@@ -3,12 +3,11 @@ import { evalKpi, type KpiId } from './kpis';
 import { quantile, type DailyTable } from './aggregate';
 
 export type Granularity = 'dia' | 'semana' | 'mes';
-export type EvoMetric = 'followers' | 'net' | 'reach' | 'views' | 'impressions' | 'engagement' | 'er';
+export type EvoMetric = 'followers' | 'net' | 'views' | 'impressions' | 'engagement' | 'er';
 
 export const EVO_METRICS: { id: EvoMetric; label: string; fmt: 'compact' | 'pct'; kpi: KpiId; peaks: boolean }[] = [
   { id: 'followers', label: 'Seguidores totais', fmt: 'compact', kpi: 'followers', peaks: false },
   { id: 'net', label: 'Saldo diário de seguidores', fmt: 'compact', kpi: 'net', peaks: true },
-  { id: 'reach', label: 'Alcance', fmt: 'compact', kpi: 'reach', peaks: true },
   { id: 'views', label: 'Visualizações', fmt: 'compact', kpi: 'views', peaks: true },
   { id: 'impressions', label: 'Impressões', fmt: 'compact', kpi: 'impressions', peaks: true },
   { id: 'engagement', label: 'Engajamento', fmt: 'compact', kpi: 'engagement', peaks: true },

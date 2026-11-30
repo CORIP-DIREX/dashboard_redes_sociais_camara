@@ -55,14 +55,14 @@ function Treemap({ groups, size, minN, picked, onPick, aria }: { groups: ClassGr
               onClick={() => onPick(g)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(g); } }}>
               <title>{tip}</title>
               <rect x={r.x + 1.5} y={r.y + 1.5} width={Math.max(0, r.w - 3)} height={Math.max(0, r.h - 3)} rx={8} fill={color.bg} stroke={picked === g.key ? '#7a56d6' : 'transparent'} strokeWidth={4} />
-              {showName.map((line, k) => <text key={k} x={r.x + 10} y={r.y + 20 + k * 15} fontSize={13} fontWeight={800} fill={color.fg}>{line}</text>)}
+              {showName.map((line, k) => <text key={k} x={r.x + 10} y={r.y + 20 + k * 15} fontSize={14} fontWeight={800} fill={color.fg}>{line}</text>)}
               {showName.length > 0 && valueY < r.y + r.h - 6 && (
                 <text x={r.x + 10} y={valueY} fontSize={r.w > 150 && r.h > 100 ? 24 : 14} fontWeight={800} fill={color.fg}>
                   {size === 'posts' ? fmtCompact(g.posts) : fmtCompact(g.engagement)}
                 </text>
               )}
               {showName.length > 0 && r.w > 120 && valueY + 18 < r.y + r.h - 4 && (
-                <text x={r.x + 10} y={valueY + 18} fontSize={11.5} fill={color.fg}>{v === null ? 'engajamento n/d' : `média: ${fmtCompact(v)}`}</text>
+                <text x={r.x + 10} y={valueY + 18} fontSize={12.5} fill={color.fg}>{v === null ? 'engajamento n/d' : `média: ${fmtCompact(v)}`}</text>
               )}
             </g>
           );
@@ -113,15 +113,15 @@ function OutlierScatter({ points, trends, focus, onOpen }: { points: ScatterPoin
   const nets = [...new Set(pts.map((q) => q.post.platform))] as PlatformId[];
   // quem estourou por último, para ficar por cima
   const ordered = [...pts].sort((a, b) => Number(a.outlier) - Number(b.outlier));
-  const tip = (q: ScatterPoint) => `${q.post.title} — ${PLATFORM_BY_ID[q.post.platform].name}: engajamento ${fmtInt(q.engagement)} · base ${fmtCompact(q.base as number)}${q.outlier ? ' · estourou' : ''}`;
+  const tip = (q: ScatterPoint) => `${q.post.title} — ${PLATFORM_BY_ID[q.post.platform].name}: engajamento ${fmtInt(q.engagement)} · base ${fmtCompact(q.base as number)}${q.outlier ? ' · outlier' : ''}`;
   return (
     <div className="chart" ref={ref}>
-      {!pts.length ? <Empty>Nenhuma publicação desta rede tem alcance, visualizações ou impressões; sem base, não há dispersão para desenhar (quem estourou continua marcado, pois a regra usa só o engajamento).</Empty> : <>
+      {!pts.length ? <Empty>Nenhuma publicação desta rede tem visualizações ou impressões; sem base, não há dispersão para desenhar (quem estourou continua marcado, pois a regra usa só o engajamento).</Empty> : <>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="group" aria-label="Dispersão das publicações: base da taxa por engajamento" style={{ display: 'block', fontFamily: FONT }}>
-        {ticks(yMax).map((t) => <g key={`y${t}`}><line x1={L} x2={W - R} y1={py(t)} y2={py(t)} stroke="#b5c9cc" strokeDasharray="3 4" /><text x={L - 8} y={py(t) + 4} textAnchor="end" fontSize={11} fill="#4f6b70">{fmtCompact(t)}</text></g>)}
-        {ticks(xMax).map((t) => <g key={`x${t}`}><line x1={px(t)} x2={px(t)} y1={TOP} y2={H - B} stroke="#b5c9cc" strokeDasharray="3 4" /><text x={px(t)} y={H - B + 16} textAnchor="middle" fontSize={11} fill="#4f6b70">{fmtCompact(t)}</text></g>)}
-        <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" fontSize={12} fontWeight={700} fill="#4f6b70">Base da taxa (alcance, visualizações ou impressões) · escala log</text>
-        <text x={12} y={TOP + (H - TOP - B) / 2} textAnchor="middle" fontSize={12} fontWeight={700} fill="#4f6b70" transform={`rotate(-90 12 ${TOP + (H - TOP - B) / 2})`}>Engajamento · escala log</text>
+        {ticks(yMax).map((t) => <g key={`y${t}`}><line x1={L} x2={W - R} y1={py(t)} y2={py(t)} stroke="#b5c9cc" strokeDasharray="3 4" /><text x={L - 8} y={py(t) + 4} textAnchor="end" fontSize={12} fill="#4f6b70">{fmtCompact(t)}</text></g>)}
+        {ticks(xMax).map((t) => <g key={`x${t}`}><line x1={px(t)} x2={px(t)} y1={TOP} y2={H - B} stroke="#b5c9cc" strokeDasharray="3 4" /><text x={px(t)} y={H - B + 16} textAnchor="middle" fontSize={12} fill="#4f6b70">{fmtCompact(t)}</text></g>)}
+        <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" fontSize={13} fontWeight={700} fill="#4f6b70">Base da taxa (visualizações ou impressões) · escala log</text>
+        <text x={12} y={TOP + (H - TOP - B) / 2} textAnchor="middle" fontSize={13} fontWeight={700} fill="#4f6b70" transform={`rotate(-90 12 ${TOP + (H - TOP - B) / 2})`}>Engajamento · escala log</text>
         {/* tendência de cada rede, no trecho de base que a rede cobre */}
         {trends.filter((t) => nets.includes(t.platform)).map((t) => {
           const at = (lx: number) => [L + (lx / xMax) * (W - L - R), TOP + (H - TOP - B) * (1 - Math.max(0, Math.min(yMax, t.a + t.b * lx)) / yMax)];
@@ -145,7 +145,7 @@ function OutlierScatter({ points, trends, focus, onOpen }: { points: ScatterPoin
       </svg>
       <div className="legend-scale" style={{ flexWrap: 'wrap' }}>
         {nets.map((n) => <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><i style={{ background: PLATFORM_BY_ID[n].color, borderRadius: '50%' }} />{PLATFORM_BY_ID[n].name}</span>)}
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><i style={{ background: '#fff', border: '2px solid #c3423b', borderRadius: '50%' }} />estourou</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><i style={{ background: '#fff', border: '2px solid #c3423b', borderRadius: '50%' }} />outliers</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><i style={{ width: 18, height: 0, borderTop: '2px dashed #48696f', borderRadius: 0 }} />tendência da rede</span>
       </div>
       </>}
@@ -184,7 +184,7 @@ function TopPosts({ posts, title, showSub }: { posts: Post[]; title: string; sho
     { id: 'f', label: 'Formato', render: (p) => FORMAT_BY_ID[p.format].name },
     { id: 'd', label: 'Data', render: (p) => fmtDMY(p.day), sort: (p) => p.day },
     { id: 'e', label: 'Engajamento', num: true, render: (p) => fmtInt(postEngagement(p) as number), sort: (p) => postEngagement(p) },
-    { id: 'tx', label: 'Taxa', num: true, render: (p) => { const v = postMetric(p, 'er'); return v === null ? <span className="nd">{ND}</span> : <span title={`Base: ${p.metrics.erBase === 'reach' ? 'alcance' : p.metrics.erBase === 'impressions' ? 'impressões' : 'visualizações'}`}>{fmtPct(v, 2)}</span>; }, sort: (p) => postMetric(p, 'er') },
+    { id: 'tx', label: 'Taxa', num: true, render: (p) => { const v = postMetric(p, 'er'); return v === null ? <span className="nd">{ND}</span> : <span title={`Base: ${p.metrics.erBase === 'impressions' ? 'impressões' : 'visualizações'}`}>{fmtPct(v, 2)}</span>; }, sort: (p) => postMetric(p, 'er') },
     { id: 'l', label: 'Link', render: (p) => <a className="link" href={p.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>abrir</a> },
   ];
   return (
@@ -254,16 +254,16 @@ export function ClassificationExplorer({ posts: all, minN, pick, onPick }: Props
   return (
     <Section title="Mapa da classificação" sub="Clique em um tipo para abrir os subtipos e ver as publicações com mais engajamento; clique em um subtipo para detalhar só ele (o ranking de publicações acompanha)">
       <Panel title={type ? <><button type="button" className="crumb" onClick={() => onPick({ type: null, sub: null }, [])}>← Todos os tipos</button> {type}</> : 'Tipos de classificação'}
-          tools={<><Segmented value={size} label="Tamanho dos blocos" options={[{ id: 'posts', label: 'Publicações' }, { id: 'engagement', label: 'Engajamento' }]} onChange={setSize} /><button type="button" role="switch" aria-checked={hideOutliers} className="switch" onClick={() => setHideOutliers((v) => !v)}><span className="switch-track" aria-hidden />Retirar quem estourou ({fmtInt(outlierIds.size)})</button><ExportButtons table={table} /><PngButton target={ref} name="mapa-classificacao" /></>}>
+          tools={<><Segmented value={size} label="Tamanho dos blocos" options={[{ id: 'posts', label: 'Publicações' }, { id: 'engagement', label: 'Engajamento' }]} onChange={setSize} /><button type="button" role="switch" aria-checked={hideOutliers} className="switch" onClick={() => setHideOutliers((v) => !v)}><span className="switch-track" aria-hidden />Outliers ({fmtInt(outlierIds.size)})</button><ExportButtons table={table} /><PngButton target={ref} name="mapa-classificacao" /></>}>
         {groups.length ? (
           <div className="class-stack">
             <Well><div ref={ref}><Treemap aria={`Mapa de classificação: ${where}`} groups={groups} size={size} minN={minN} picked={picked} onPick={choose} /></div></Well>
             <div className="well class-effort">
-              <h3>Esforço × retorno<Info>Compara a fatia das publicações com a fatia do engajamento somado. 2,0× = rende o dobro do volume que ocupa. Considera só publicações com engajamento disponível. Ligue “Retirar quem estourou” para tirar as publicações muito acima da média da sua rede (veja a dispersão abaixo).</Info></h3>
+              <h3>Esforço × retorno<Info>Compara a fatia das publicações com a fatia do engajamento somado. 2,0× = rende o dobro do volume que ocupa. Considera só publicações com engajamento disponível. Ligue “Outliers” para tirar as publicações muito acima da média da sua rede (veja a dispersão abaixo).</Info></h3>
               <EffortReturn groups={groups} minN={minN} picked={picked} onPick={(g) => { reveal.current = true; choose(g); }} />
               {hideOutliers && outlierIds.size > 0 && <p className="small muted" style={{ marginTop: 8 }}>{fmtInt(outlierIds.size)} publicações que estouraram na sua rede foram retiradas do mapa, do esforço × retorno e do detalhamento.</p>}
               <button type="button" className="scatter-toggle" aria-expanded={showScatter} onClick={() => setShowScatter((v) => !v)}>
-                <span className="fc-chev" aria-hidden>{showScatter ? '▴' : '▾'}</span> {showScatter ? 'Ocultar' : 'Ver'} a dispersão das publicações{levelOutliers > 0 ? ` · ${fmtInt(levelOutliers)} ${levelOutliers === 1 ? 'estourou' : 'estouraram'}` : ''}
+                <span className="fc-chev" aria-hidden>{showScatter ? '▴' : '▾'}</span> {showScatter ? 'Ocultar' : 'Ver'} a dispersão das publicações{levelOutliers > 0 ? ` · ${fmtInt(levelOutliers)} ${levelOutliers === 1 ? 'outlier' : 'outliers'}` : ''}
               </button>
             </div>
             {type && <div ref={detailRef}><TopPosts posts={detail} title={sub ? `${type} › ${sub.label}` : type} showSub={!sub || sub.key === OTHERS} /></div>}
