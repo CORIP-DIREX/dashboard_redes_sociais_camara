@@ -92,8 +92,8 @@ function EffortReturn({ groups, minN, picked, onPick }: { groups: ClassGroup[]; 
   const hidden = rows.length - visible.length;
   return (
     <div className="effort">
-      <div className="effort-tools"><span className="f-label">Ordenar</span><Segmented value={sort} label="Ordenar esforço × retorno" options={[{ id: 'posts', label: 'Publicações' }, { id: 'ratio', label: 'Maior retorno' }]} onChange={setSort} /></div>
-      <div className="effort-row effort-head"><span>% das publicações</span><span /><span>% do engajamento</span><span>retorno</span></div>
+      <div className="effort-tools"><span className="effort-hint">Clique em uma linha para ver as publicações</span><span className="f-label">Ordenar</span><Segmented value={sort} label="Ordenar esforço × retorno" options={[{ id: 'posts', label: 'Publicações' }, { id: 'ratio', label: 'Maior retorno' }]} onChange={setSort} /></div>
+      <div className="effort-row effort-head"><span>% das publicações</span><span /><span>% do engajamento</span><span>retorno</span><span /></div>
       {visible.map((g) => {
         const back = g.shareEngagement;
         const ratio = ratioOf(g);
@@ -101,11 +101,12 @@ function EffortReturn({ groups, minN, picked, onPick }: { groups: ClassGroup[]; 
         const cls = small || ratio === null ? 'flat' : ratio >= MANY ? 'up' : ratio <= FEW ? 'down' : 'flat';
         return (
           <button type="button" key={g.key} className={`effort-row${small ? ' small-n' : ''}`} aria-pressed={picked === g.key} onClick={() => onPick(g)}
-            title={`${g.label}: ${fmtInt(g.withEngagement)} publicações com engajamento${small ? ' · amostra pequena' : ''}`}>
+            title={`${g.label}: ${fmtInt(g.withEngagement)} publicações com engajamento${small ? ' · amostra pequena' : ''} · clique para ver as publicações`}>
             <span className="effort-side left"><b>{fmtShare(g.sharePosts * 100)}</b><i style={{ width: `${(g.sharePosts / max) * 100}%` }} /></span>
             <span className="effort-name">{g.label}</span>
             <span className="effort-side right"><i style={{ width: `${(back / max) * 100}%` }} /><b>{fmtShare(back * 100)}</b></span>
             <span className={`effort-ratio ${cls}`}>{ratio === null ? ND : `${ratio.toFixed(1).replace('.', ',')}×`}</span>
+            <span className="effort-go" aria-hidden>{picked === g.key ? 'Aberto' : 'Publicações'}<span className="effort-chev">{picked === g.key ? '▾' : '›'}</span></span>
           </button>
         );
       })}
