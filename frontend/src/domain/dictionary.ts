@@ -9,6 +9,7 @@ export const DICTIONARY: DictRow[] = [
   { metric: 'Taxa consolidada', definition: 'Σ engajamento ÷ Σ denominador × 100, só com publicações cuja taxa usa a mesma base (alcance).', unit: '%', source: 'publicações', denominator: 'Alcance', aggregation: 'Nunca média de taxas.' },
   { metric: 'Variação em taxas', definition: 'Diferença absoluta em pontos percentuais (p.p.).', unit: 'p.p.', source: 'calculado', denominator: '—', aggregation: '—' },
   { metric: 'Benchmark interno', definition: 'Mediana e quartis (Q1–Q3) de janelas móveis de mesma duração no histórico de referência, excluindo o período avaliado, recalculados para o recorte filtrado.', unit: 'conforme a métrica', source: 'calculado', denominator: '—', aggregation: 'Janela ajustável (padrão do pipeline). Abaixo < Q1 · Dentro Q1–Q3 · Acima > Q3.' },
+  { metric: 'Publicação que estourou', definition: 'Engajamento mais de 3 desvios padrão acima da média da própria rede (Z-score), no período e filtros escolhidos.', unit: '—', source: 'publicações', denominator: 'Desvio padrão da rede', aggregation: 'Por rede, com 8 publicações ou mais; só o lado de cima.' },
   { metric: 'Pico', definition: 'Ponto da série acima de Q3 + 1,5 × amplitude interquartil e máximo local.', unit: '—', source: 'calculado', denominator: '—', aggregation: 'Coincidência temporal indica hipótese, não causalidade.' },
 ];
 
