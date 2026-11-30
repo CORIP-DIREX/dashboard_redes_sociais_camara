@@ -112,7 +112,7 @@ function EffortReturn({ groups, minN, picked, onPick }: { groups: ClassGroup[]; 
       })}
       {rows.length > EFFORT_ROWS && (
         <button type="button" className="effort-more" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-          <span className="fc-chev" aria-hidden>{expanded ? '▴' : '▾'}</span> {expanded ? 'Mostrar menos' : `Ver todos (${fmtInt(rows.length)}${hidden > 0 ? `, mais ${fmtInt(hidden)}` : ''})`}
+          <span className="effort-more-label"><span className="fc-chev" aria-hidden>{expanded ? '▴' : '▾'}</span> {expanded ? 'Mostrar menos' : `Ver todos (${fmtInt(rows.length)}${hidden > 0 ? `, mais ${fmtInt(hidden)}` : ''})`}</span>
         </button>
       )}
     </div>
