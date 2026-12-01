@@ -132,7 +132,7 @@ export function Contents() {
           {classPick.type && <div className="flex" style={{ marginBottom: 10 }}><span className="pill req">Classificação: {classPick.type}{classPick.sub ? ` › ${classPick.sub === '__outros__' ? 'Outros subtipos' : classPick.sub}` : ''}</span><button className="btn sm" onClick={() => setClassPick({ type: null, sub: null, others: [] })}>Limpar</button></div>}
           {cell && <div className="flex" style={{ marginBottom: 10 }}><span className="pill req">Filtro da matriz: {themeName(cell.r)} × {FORMAT_BY_ID[cell.c as FormatId].name}</span><button className="btn sm" onClick={() => setCell(null)}>Limpar</button></div>}
           <DataTable rows={ranked} cols={cols} rowKey={(p) => p.id} onRowClick={setOpenPost} pageSize={10} />
-          <p className="small muted" style={{ marginTop: 8 }}>Clique em uma linha para ver o detalhe, o link e reclassificar o tema (ajuste local; a fonte oficial do tema é a planilha). “Sem tema” = publicação sem proposição vinculada.</p>
+          <p className="small muted" style={{ marginTop: 8 }}>Clique em uma linha para ver o detalhe, o link e reclassificar o tema (ajuste local; a fonte oficial do tema é a planilha). “Não se aplica” = publicação sem proposição vinculada.</p>
         </Panel>
       </Section>
 

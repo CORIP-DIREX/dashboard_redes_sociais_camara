@@ -114,4 +114,4 @@ export const FORMAT_ID_BY_NAME: Record<string, FormatId> = {
   'Texto': 'texto', 'Link': 'link', 'Stories': 'stories', 'Live': 'live', 'Outros': 'outros', 'Não informado': 'nao_informado',
 };
 
-export const NO_THEME = 'Sem tema';
+export const NO_THEME = 'Não se aplica';

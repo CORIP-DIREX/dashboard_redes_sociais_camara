@@ -121,9 +121,10 @@ export class PipelineDataSource implements DataSource {
         seenPlatforms.add(r.rede);
         const format = FORMAT_ID_BY_NAME[r.formato ?? 'Não informado'] ?? 'outros';
         (formatsByPlatform[r.rede] ??= new Set()).add(format);
-        const tema = r.tema || NO_THEME;
+        // o pipeline grava 'Sem tema'; a equipe exibe como NO_THEME
+        const tema = !r.tema || r.tema === 'Sem tema' ? NO_THEME : r.tema;
         themeNames.add(tema);
-        if (r.tema_secundario) themeNames.add(r.tema_secundario);
+        if (r.tema_secundario && r.tema_secundario !== 'Sem tema') themeNames.add(r.tema_secundario);
         const profKey = r.perfil ? slug(r.perfil) : 'nao_identificado';
         const profileId = `${platform}-${profKey}`;
         if (!profilesMap.has(profileId)) profilesMap.set(profileId, { id: profileId, platform, name: r.perfil ? `@${r.perfil}` : 'Perfil não identificado no link' });
@@ -131,7 +132,7 @@ export class PipelineDataSource implements DataSource {
         posts.push({
           id: r.link, platform, profileId, day, hour: null, date: r.data,
           title: titleOf(r.descricao, r.rede, r.formato ?? 'Não informado'), caption: r.descricao ?? '', url: r.link,
-          format, themeId: themeId(tema), secondaryThemeIds: r.tema_secundario && r.tema_secundario !== tema ? [themeId(r.tema_secundario)] : [],
+          format, themeId: themeId(tema), secondaryThemeIds: r.tema_secundario && r.tema_secundario !== 'Sem tema' && r.tema_secundario !== tema ? [themeId(r.tema_secundario)] : [],
           campaign: null, paid: false, durationSec: null, editorialId: '',
           classification: r.tipo_classificacao, subclassification: r.subtipo_classificacao ?? null, project: r.projeto, live: r.ao_vivo, colab: !!r.colab, nativeFormat: r.formato_nativo,
           metrics: {

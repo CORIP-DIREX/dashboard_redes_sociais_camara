@@ -84,7 +84,7 @@
     "agregacao": "não se agrega"
   },
   "tema": {
-    "definicao": "Tema principal = tema da Prop 1 (senão da Prop 2), restrito à taxonomia em config/taxonomia_temas.json. Fora da lista = 'Sem tema'. Só publicações com proposição têm tema (~metade da base).",
+    "definicao": "Tema principal = tema da Prop 1 (senão da Prop 2), restrito à taxonomia em config/taxonomia_temas.json. Fora da lista = 'Não se aplica'. Só publicações com proposição têm tema (~metade da base).",
     "fonte": "Prop 1 - Tema / Prop 2 - Tema",
     "unidade": "categoria",
     "denominador": null,

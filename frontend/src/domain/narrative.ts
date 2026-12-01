@@ -12,10 +12,10 @@ export interface SectionCfg {
 }
 
 export const SECTIONS: SectionCfg[] = [
-  { id: 'interacoes', title: 'Interações', sub: 'Engajamento básico = curtidas/reações + comentários/respostas + compartilhamentos/republicações', main: 'engagement', others: ['likes', 'comments', 'shares', 'saves'],
-    caveat: 'O engajamento considera curtidas, comentários e compartilhamentos; os salvamentos aparecem separadamente.' },
   { id: 'audiencia', title: 'Audiência', sub: 'Seguidores como vínculos de seguimento, não pessoas únicas', main: 'newF', others: ['followers', 'lost', 'net', 'growth'],
     caveat: 'Lembre que seguidores somados entre redes são vínculos de seguimento, e não pessoas únicas.' },
+  { id: 'interacoes', title: 'Engajamento', sub: 'Engajamento básico = curtidas/reações + comentários/respostas + compartilhamentos/republicações', main: 'engagement', others: ['likes', 'comments', 'shares', 'saves'],
+    caveat: 'O engajamento considera curtidas, comentários e compartilhamentos; os salvamentos aparecem separadamente.' },
   { id: 'distribuicao', title: 'Visualizações e distribuição', sub: 'Visualizações e impressões têm definições próprias e não são somadas entre si', main: 'views', others: ['impressions', 'posts'],
     caveat: 'Visualizações somadas entre redes não representam audiência única, e impressões têm definição própria.' },
   { id: 'eficiencia', title: 'Eficiência e médias por publicação', sub: 'Evitam que o aumento da frequência distorça a leitura', main: 'engPerPost', others: ['er', 'viewsPerPost', 'imprPerPost', 'viewsPerFollower'],

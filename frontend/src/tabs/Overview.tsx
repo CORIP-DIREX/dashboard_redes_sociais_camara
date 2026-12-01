@@ -29,7 +29,7 @@ export function Overview() {
     const r = computeKpi(ds, { ...sel, platforms: [p] }, c.main, range, prev, benchDays, false);
     return { name: PLATFORM_BY_ID[p].name, value: r.value, delta: r.delta };
   })])) as Record<string, NetRow[]>, [ds, sel, range, prev.start, benchDays, plats.join()]);
-  const SHORT: Record<string, string> = { audiencia: 'Audiência', distribuicao: 'Visualizações', interacoes: 'Interações', eficiencia: 'Eficiência' };
+  const SHORT: Record<string, string> = { audiencia: 'Audiência', distribuicao: 'Visualizações', interacoes: 'Engajamento', eficiencia: 'Eficiência' };
   const SUPPORT: Record<string, string> = {
     audiencia: 'seguidores atuais, perdas, saldo líquido e crescimento',
     distribuicao: 'visualizações, impressões e publicações',
@@ -40,9 +40,9 @@ export function Overview() {
   return (
     <div className="stack">
       <Section title="Resumo de Métricas">
-        {!hasFollowers && <Note>Audiência (seguidores, novos, perdas e saldo) não aparece: a planilha atual traz essas colunas vazias. Veja “Limitações da base” em Metodologia.</Note>}
+        {!hasFollowers && <Note>Audiência (seguidores, novos, perdas e saldo) aparece como n/d: a planilha atual traz essas colunas vazias ou quase vazias. Veja “Limitações da base” em Metodologia.</Note>}
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', marginTop: hasFollowers ? 0 : 12 }}>
-          {SECTIONS.filter((c) => hasFollowers || c.id !== 'audiencia').map((c) => <SectionCard key={c.id} title={SHORT[c.id]} support={SUPPORT[c.id]} principal={c.id === 'interacoes'} main={kpis[c.main]} others={c.others.map((id) => kpis[id])} />)}
+          {SECTIONS.map((c) => <SectionCard key={c.id} title={SHORT[c.id]} support={SUPPORT[c.id]} principal={c.id === 'interacoes'} main={kpis[c.main]} others={c.others.map((id) => kpis[id])} />)}
         </div>
       </Section>
 
