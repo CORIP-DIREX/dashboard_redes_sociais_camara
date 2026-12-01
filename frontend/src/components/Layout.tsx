@@ -30,13 +30,15 @@ const fmtGerado = (iso: string) => {
 };
 
 export function Cover() {
+  // data em que o pipeline gerou os JSONs (manifest.gerado_em), não a do último post
+  const { ds } = useStore();
   return (
     <header className="cover">
       <div className="wrap cover-in">
         <span className="selo">REDES SOCIAIS DA CÂMARA</span>
         <h1>Dashboard integrado de redes sociais</h1>
         <div className="cover-row">
-          <span className="strip">Atualizado em {fmtDMY(LAST_DAY)}</span>
+          <span className="strip">Atualizado em {new Date(ds.meta.generatedAt).toLocaleDateString('pt-BR')}</span>
         </div>
       </div>
     </header>
