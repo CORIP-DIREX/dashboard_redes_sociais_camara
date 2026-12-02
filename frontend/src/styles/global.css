@@ -475,3 +475,9 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 @media (max-width: 1000px) { .brand-seal.nav-brand .bs-text small { display: none; } }
 [data-device=mobile] .nav-brand { display: none; }
 @media (max-width: 720px) { .nav-brand { display: none; } }
+
+.sc-toggle { justify-self: center; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 24px; margin-top: 2px; border: 1px solid #d5e3e4; border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+.sc-toggle:hover { background: #eef6f6; }
+.sc-toggle svg { transition: transform .18s ease; }
+.sc-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.sc-more { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid #e1ecec; }

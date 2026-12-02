@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PLATFORMS } from '../data/catalog';
 import { fmtDMY } from '../domain/dates';
 import { PRESETS, presetRange, useStore } from '../state/store';
-import { BrandMark, FilterBar } from './Layout';
+import { FilterBar } from './Layout';
 import { PlatformLogo } from './ui/ui';
 
 const APPEAR_AFTER = 120; // px além do bloco original até a barra aparecer
@@ -86,7 +86,6 @@ function CompactBar({ onExpand }: { onExpand: () => void }) {
         {PRESETS.map((p) => <button type="button" key={p.id} aria-pressed={preset === p.id} onClick={() => setRange(presetRange(p.days), p.id)}>{p.label}</button>)}
       </div>
       <span className="fc-dates">{fmtDMY(range.start)} a {fmtDMY(range.end)}</span>
-      <BrandMark variant="bar" className="fc-brand" />
       <button type="button" className="fc-open" onClick={onExpand} aria-label="Expandir filtros">
         Filtros{extra > 0 && <em>{extra}</em>}<span className="fc-chev" aria-hidden>▾</span>
       </button>

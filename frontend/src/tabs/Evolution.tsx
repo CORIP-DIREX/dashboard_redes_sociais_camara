@@ -175,8 +175,18 @@ function BucketDetail({ start, end, onOpenPost }: { start: number; end: number; 
   const peakAn = peakNotesIn(notes, start, end).map((n) => `Pico · ${short(n.text)}`);
   const noteOf = (p: { url: string }) => notes.get(noteKey(p.url));
   const an = filterPosts(ds, sel, start, end).flatMap((p) => { const n = notes.get(noteKey(p.url)); return n ? [`${fmtDM(p.day)} · ${short(n.text)}`] : []; });
+  const exportBucket = (): Table => {
+    const all = filterPosts(ds, sel, start, end).sort((x, y) => (postEngagement(y) ?? -1) - (postEngagement(x) ?? -1));
+    const pk = peakNotesIn(notes, start, end).map((n) => n.text).join(' | ');
+    return { name: `pico-${fmtDM(start)}-${fmtDM(end)}`.replace(/\//g, '-'), headers: ['Data', 'Rede', 'Formato', 'Publicação', 'Tipo', 'Subtipo', 'Engajamento', 'Visualizações', 'Link', 'Comentário / anotação do post', 'Anotação do pico'],
+      rows: all.map((p) => [fmtDMY(p.day), PLATFORM_BY_ID[p.platform].name, FORMAT_BY_ID[p.format].name, p.title, p.classification, p.subclassification, postEngagement(p), p.metrics.views, p.url, notes.get(noteKey(p.url))?.text ?? null, pk || null]) };
+  };
   return (
     <>
+      <div className="flex between" style={{ marginBottom: 10 }}>
+        <span className="small muted">Exportar o ponto selecionado, com os comentários (anotações) dos posts</span>
+        <span className="flex"><ExportButtons table={exportBucket} /></span>
+      </div>
       <div className="grid g4" style={{ marginBottom: 12 }}>
         {items.slice(0, 4).map(({ m, v }) => <div key={m.id} className="kpi" style={{ padding: '10px 12px' }}><div className="k-label">{m.label}</div><div className="k-value" style={{ fontSize: 24 }}>{v === null ? ND : fmtFor(m.fmt)(v)}</div></div>)}
       </div>

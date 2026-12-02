@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { KpiResult } from '../domain/kpis';
 import { fmtCompact, fmtDeltaPP, fmtDeltaPct, fmtInt, fmtPct, ND } from '../domain/format';
 import { PLATFORM_BY_ID } from '../data/catalog';
@@ -58,16 +59,26 @@ const deltaCls = (r: KpiResult) => (r.delta === null || Math.abs(r.delta) < 0.05
 
 /** Cartão de seção: KPI principal, variação e indicadores de apoio (o benchmark fica por rede). */
 export function SectionCard({ main, others, title, support, principal }: { main: KpiResult; others: KpiResult[]; title: string; support: string; principal?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const id = `sc-${title.replace(/\W+/g, '-').toLowerCase()}`;
   return (
     <div className="plat-card" style={{ borderTopColor: 'var(--mint)' }}>
       <h4><span className="badge" style={{ fontSize: 16 }}><i className="dot" style={{ background: 'var(--mint)' }} />{title}</span>{principal && <span className="pill req">KPI principal</span>}</h4>
       <span className="small muted">{principal ? 'KPI principal: ' : ''}{main.def.label}</span>
       <span className="big">{fmtKpi(main.value, main.def.fmt)}</span>
       {main.value !== null && <span className={`k-delta ${deltaCls(main)}`}>{deltaTxt(main)}</span>}
-      <ul>
-        {others.map((r) => <li key={r.def.id} title={r.def.hint}><span>{r.def.label}</span><b>{fmtKpi(r.value, r.def.fmt)}</b></li>)}
-      </ul>
-      <span className="small muted">Apoio: {support}</span>
+      <button type="button" className="sc-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} title={open ? 'Recolher métricas' : 'Ver demais métricas'}>
+        <span className="sr-only">{open ? 'Recolher métricas' : 'Ver demais métricas'}</span>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {open && (
+        <div id={id} className="sc-more">
+          <ul>
+            {others.map((r) => <li key={r.def.id} title={r.def.hint}><span>{r.def.label}</span><b>{fmtKpi(r.value, r.def.fmt)}</b></li>)}
+          </ul>
+          <span className="small muted">Apoio: {support}</span>
+        </div>
+      )}
     </div>
   );
 }
