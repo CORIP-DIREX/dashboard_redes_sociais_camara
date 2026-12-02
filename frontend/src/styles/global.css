@@ -433,16 +433,47 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 .g-outl { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 @media (max-width: 1100px) { .g-outl { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---- Marca Corip-Direx ---- */
-.brand-cd { display: inline-flex; align-items: baseline; font-family: var(--font-title); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; line-height: 1; }
-.brand-cd b { font-weight: 800; }
-.brand-cd b:last-child { color: var(--mint); }
-.cover-by { display: inline-flex; align-items: baseline; gap: 7px; font-size: 14.5px; font-weight: 600; color: #cfe3e5; }
-.cover-by .brand-cd { font-size: 17px; color: #fff; }
-.fc-brand { margin-left: auto; padding: 5px 13px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 15px; }
+/* ---- Marca Corip-Direx: selo "Desenvolvido por" ---- */
+.brand-seal { position: relative; display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; color: #fff; isolation: isolate;
+  padding: 9px 22px 9px 12px; border-radius: 999px;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 55%, rgba(54, 199, 166, .18));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 30px rgba(3, 26, 30, .45), 0 0 0 1px rgba(54, 199, 166, .25);
+  backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3); overflow: hidden; }
+/* brilho que passa pelo selo de tempos em tempos */
+.brand-seal::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%); transform: translateX(-120%); animation: bs-brilho 6.5s ease-in-out 1.2s infinite; }
+/* fio de luz na borda inferior */
+.brand-seal::after { content: ''; position: absolute; left: 22px; right: 22px; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--mint), #b6f3e3, var(--mint), transparent); opacity: .9; }
+.brand-seal .cd-mono { flex: none; filter: drop-shadow(0 3px 8px rgba(54, 199, 166, .55)); transition: transform .5s cubic-bezier(.2, .9, .3, 1.3); }
+.brand-seal:hover .cd-mono { transform: rotate(-12deg) scale(1.08); }
+.bs-text { display: grid; gap: 3px; line-height: 1; text-align: left; }
+.bs-text small { font-family: var(--font); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #bfe4dc; }
+.bs-name { font-family: var(--font-title); font-weight: 800; letter-spacing: -.035em; display: inline-flex; align-items: baseline; }
+.bs-name b { font-weight: 800; }
+.bs-name b:first-child { color: #fff; }
+.bs-name b:last-child { background: linear-gradient(95deg, #7af0d2, #36c7a6 60%, #b6f3e3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bs-name i { font-style: normal; color: var(--mint); margin: 0 1px; opacity: .85; }
+.brand-seal.cover .bs-name { font-size: 25px; }
+.brand-seal.bar .bs-name { font-size: 19px; }
+.brand-seal.bar { padding: 5px 18px 5px 8px; gap: 10px; background: linear-gradient(120deg, rgba(54, 199, 166, .26), rgba(255, 255, 255, .08) 60%); box-shadow: inset 0 0 0 1px rgba(122, 240, 210, .55), 0 6px 18px rgba(3, 26, 30, .4); }
+.brand-seal.bar .bs-text small { font-size: 9.5px; letter-spacing: .18em; }
+@keyframes bs-brilho { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes bs-entrada { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* capa: canto inferior direito, sobre o prédio */
+.cover-corner { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 2; display: flex; justify-content: flex-end; pointer-events: none; }
+.cover-corner .brand-seal { pointer-events: auto; animation: bs-entrada .7s cubic-bezier(.2, .9, .3, 1.2) .25s both; }
+
+/* menu flutuante */
+.fc-brand { margin-left: auto; flex: none; }
 .fc-brand + .fc-open { margin-left: 0; }
-@media (max-width: 1100px) { .fc-brand { font-size: 13.5px; padding: 4px 10px; } }
+@media (max-width: 1250px) { .fc-dates { display: none; } }
+@media (max-width: 1100px) { .brand-seal.bar .bs-text small { display: none; } .brand-seal.bar { padding-right: 14px; } }
+@media (prefers-reduced-motion: reduce) { .brand-seal::before { animation: none; display: none; } .cover-corner .brand-seal { animation: none; } .brand-seal .cd-mono { transition: none; } }
 [data-device=mobile] .fc-brand { display: none; }
+[data-device=mobile] .cover-corner { position: static; justify-content: flex-start; padding: 0 0 16px; }
+[data-device=mobile] .brand-seal.cover { padding: 7px 16px 7px 9px; }
+[data-device=mobile] .brand-seal.cover .bs-name { font-size: 19px; }
+@media (max-width: 720px) { .cover-corner { position: static; justify-content: flex-start; padding-bottom: 16px; } .brand-seal.cover .bs-name { font-size: 19px; } }
 
 /* ---- Menu de filtros: parte superior (o que filtra) e inferior (tempo e benchmark) ---- */
 .filters .f-bottom { padding-top: 12px; border-top: 1px solid #e1ecec; }

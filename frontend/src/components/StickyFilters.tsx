@@ -86,7 +86,7 @@ function CompactBar({ onExpand }: { onExpand: () => void }) {
         {PRESETS.map((p) => <button type="button" key={p.id} aria-pressed={preset === p.id} onClick={() => setRange(presetRange(p.days), p.id)}>{p.label}</button>)}
       </div>
       <span className="fc-dates">{fmtDMY(range.start)} a {fmtDMY(range.end)}</span>
-      <BrandMark className="fc-brand" />
+      <BrandMark variant="bar" className="fc-brand" />
       <button type="button" className="fc-open" onClick={onExpand} aria-label="Expandir filtros">
         Filtros{extra > 0 && <em>{extra}</em>}<span className="fc-chev" aria-hidden>▾</span>
       </button>
