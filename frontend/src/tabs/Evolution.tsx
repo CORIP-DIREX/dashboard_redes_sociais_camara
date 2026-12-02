@@ -11,6 +11,7 @@ import { useStore } from '../state/store';
 import { noteKey, parsePeakKey } from '../data/notes';
 import { EditorialNotes } from '../components/EditorialNotes';
 import type { PlatformId } from '../types';
+import { MyNotes } from '../components/MyNotes';
 import { Section, Panel, Well, Note, Select, Toggle, ExportButtons, PlatformBadge, Empty } from '../components/ui/ui';
 import { Picker } from '../components/ui/picker';
 import { SmallMultiples } from '../components/charts/SmallMultiples';
@@ -149,6 +150,10 @@ export function Evolution() {
         </div>
       </Section>
 
+      <Section title="Minhas anotações" sub="Tudo o que você registrou em publicações e picos, pronto para exportar">
+        <Panel light><MyNotes /></Panel>
+      </Section>
+
       <NetworkKpis />
       
     </div>
@@ -193,14 +198,28 @@ function BucketDetail({ start, end, onOpenPost }: { start: number; end: number; 
       {peakAn.length + an.length > 0 && <Note><b>Anotações no período:</b> {[...peakAn, ...an].join(' | ')}</Note>}
       <h4 style={{ margin: '14px 0 8px' }}>Publicações relevantes (por engajamento)</h4>
       <div className="grid" style={{ gap: 8 }}>
-        {posts.map((p) => (
-          <div key={p.id} className={`post-item${noteOf(p) ? ' annotated' : ''}`}>
-            <span className="flex between"><span className="flex"><PlatformBadge id={p.platform} />{noteOf(p) && <span className="annot">Anotação</span>}</span><span className="small muted">{fmtDMY(p.day)} · {FORMAT_BY_ID[p.format].name}</span></span>
-            <button className="t link" style={{ textAlign: 'left', background: 'none', border: 0, padding: 0 }} onClick={() => onOpenPost(p.id)}>{p.title}</button>
-            <span className="small">Engajamento: <b>{postEngagement(p) === null ? ND : fmtInt(postEngagement(p) as number)}</b> · visualizações: <b>{p.metrics.views === null ? ND : fmtCompact(p.metrics.views)}</b> · <a className="link" href={p.url} target="_blank" rel="noopener noreferrer">abrir link</a></span>
-            {noteOf(p) && <span className="small" style={{ color: '#4a2c93' }}><b>Anotação:</b> {short(noteOf(p)!.text)}</span>}
-          </div>
-        ))}
+        {posts.map((p) => {
+          const note = noteOf(p);
+          const eng = postEngagement(p);
+          return (
+            <article key={p.id} className={`post-item pcard${note ? ' annotated' : ''}`}>
+              <header className="pc-head">
+                <span className="flex"><PlatformBadge id={p.platform} />{note && <span className="annot">Anotação</span>}</span>
+                <span className="small muted">{fmtDMY(p.day)} · {FORMAT_BY_ID[p.format].name}</span>
+              </header>
+              <h5 className="pc-title">{p.title}</h5>
+              <div className="pc-metrics" role="group" aria-label="Métricas da publicação">
+                <span className="pc-m"><small>Engajamento</small><b>{eng === null ? ND : fmtInt(eng)}</b></span>
+                <span className="pc-m"><small>Visualizações</small><b>{p.metrics.views === null ? ND : fmtCompact(p.metrics.views)}</b></span>
+              </div>
+              {note && <p className="pc-note"><b>Anotação</b>{short(note.text)}</p>}
+              <footer className="pc-foot">
+                <button type="button" className="btn sm" onClick={() => onOpenPost(p.id)}>Abrir detalhamento</button>
+                <a className="btn sm primary" href={p.url} target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a>
+              </footer>
+            </article>
+          );
+        })}
         {!posts.length && <Empty>Sem publicações neste período para os filtros ativos.</Empty>}
       </div>
     </>

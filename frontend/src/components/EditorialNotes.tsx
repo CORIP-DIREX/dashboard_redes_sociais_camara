@@ -71,7 +71,7 @@ export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId,
   }
 
   return (
-    <div className="grid" style={{ gap: 10 }}>
+    <div className="notes-root">
       <Segmented value={kind} label="Tipo de anotação" onChange={setKind}
         options={[{ id: 'picos', label: `Picos (${peakNotes.length})` }, { id: 'posts', label: `Publicações (${postNotes.length})` }]} />
 
@@ -87,7 +87,7 @@ export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId,
               <NoteEditor key={bucketKey} link={bucketKey} />
             </div>
           )}
-          <div className="grid" style={{ gap: 8, maxHeight: 420, overflow: 'auto' }}>
+          <div className="notes-fill"><div className="notes-scroll">
             {peakNotes.filter((n) => n.key !== bucketKey).map((n) => (
               <div key={n.key} className="post-item">
                 <span className="flex between"><span className="annot">Pico</span><span className="small muted">{fmtPeriod(n.start, n.end)}</span></span>
@@ -95,7 +95,7 @@ export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId,
                 <span className="flex"><button className="btn sm" onClick={() => onSelect(bucketIndexOfDay(buckets, Math.max(n.start, range.start)))}>Ver no gráfico</button></span>
               </div>
             ))}
-          </div>
+          </div></div>
           {!peakNotes.length && !bucket && <Empty>Sem anotações de picos no período.</Empty>}
         </>
       ) : (
@@ -105,7 +105,7 @@ export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId,
             <button key={p.id} className="post-item" style={{ textAlign: 'left' }} onClick={() => onOpenPost(p.id)}>{postHead(p)}</button>
           ))}
           {search.trim() && !matches.length && <Empty>Nenhuma publicação encontrada no período e filtros ativos.</Empty>}
-          <div className="grid" style={{ gap: 8, maxHeight: 420, overflow: 'auto' }}>
+          <div className="notes-fill"><div className="notes-scroll">
             {postNotes.map((p) => (
               <div key={p.id} className="post-item">
                 {postHead(p)}
@@ -113,7 +113,7 @@ export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId,
                 <span className="flex"><button className="btn sm" onClick={() => onOpenPost(p.id)}>Abrir publicação</button><button className="btn sm" onClick={() => onSelect(bucketIndexOfDay(buckets, p.day))}>Ver no gráfico</button></span>
               </div>
             ))}
-          </div>
+          </div></div>
           {!postNotes.length && <Empty>Sem anotações de publicações no período.</Empty>}
         </>
       )}

@@ -245,7 +245,8 @@ export function PostDrawer() {
 
 /** Conteúdo do detalhe de uma publicação (gaveta lateral e painel de anotações). */
 export function PostDetail({ post: p, onChange }: { post: Post; onChange: (p: Post) => void }) {
-  const { ds, setPostTheme } = useStore();
+  const { ds } = useStore();
+  const [soon, setSoon] = useState(false);
   const m = p.metrics;
   const prof = ds.profiles.find((x) => x.id === p.profileId);
   const theme = ds.themes.find((t) => t.id === p.themeId);
@@ -260,11 +261,14 @@ export function PostDetail({ post: p, onChange }: { post: Post; onChange: (p: Po
       <h3 style={{ fontFamily: 'var(--font-title)', fontSize: 22, margin: '8px 0 2px', letterSpacing: '-.02em' }}>{p.title}</h3>
       <p className="muted small">{prof?.name} · {fmtDMY(p.day)}{p.hour !== null ? ` às ${String(p.hour).padStart(2, '0')}h` : ''}</p>
       {p.caption && p.caption !== p.title && <p style={{ margin: '10px 0', whiteSpace: 'pre-line' }}>{p.caption}</p>}
-      <a className="link" href={p.url} target="_blank" rel="noopener noreferrer">Abrir publicação</a>
+      <div className="flex pd-actions">
+        <a className="link" href={p.url} target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a>
+        <button type="button" className="btn sm" onClick={() => setSoon(true)} aria-describedby={soon ? 'pd-soon' : undefined}>Solicitação de ajustes</button>
+        {soon && <span id="pd-soon" className="pill req" role="status">Em breve</span>}
+      </div>
       <dl className="kv">
         {row('Formato', FORMAT_BY_ID[p.format].name)}
-        <dt>Tema principal</dt>
-        <dd><Select label="Tema principal" value={p.themeId} options={ds.themes.map((t) => ({ id: t.id, label: t.name }))} onChange={(v) => { setPostTheme(p.id, v); onChange({ ...p, themeId: v }); }} /> <span className="small muted">editável pela equipe</span></dd>
+        {row('Tema principal', theme?.name ?? null)}
         {row('Temas secundários', p.secondaryThemeIds.length ? p.secondaryThemeIds.map((id) => ds.themes.find((t) => t.id === id)?.name).join(', ') : '—')}
         {row('Formato na planilha', p.nativeFormat ? `${p.nativeFormat}${p.colab ? ' (colab)' : ''}` : null)}
         {row('Tipo de classificação', p.classification)}
@@ -295,7 +299,7 @@ export function PostDetail({ post: p, onChange }: { post: Post; onChange: (p: Po
           </div>
         </>
       )}
-      <p className="small muted" style={{ marginTop: 14 }}>Tema atual: {theme?.name}. Reclassificações ficam salvas só neste navegador (a fonte oficial do tema é a planilha). Valores “n/d” = métrica não fornecida para a publicação (diferente de zero); engajamento “n/d” = incompleto (ex.: Stories sem curtidas).</p>
+      <p className="small muted" style={{ marginTop: 14 }}>O tema vem da planilha oficial e não é editável no site. Valores “n/d” = métrica não fornecida para a publicação (diferente de zero); engajamento “n/d” = incompleto (ex.: Stories sem curtidas).</p>
     </>
   );
 }
