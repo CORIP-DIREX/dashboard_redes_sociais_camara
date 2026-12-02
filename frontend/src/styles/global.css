@@ -13,7 +13,7 @@ button { cursor: pointer; }
 h1, h2, h3, h4, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.wrap { width: min(1360px, 100% - 40px); margin: 0 auto; }
+.wrap { width: min(2400px, 100% - 48px); margin: 0 auto; }
 
 /* ---------- capa ---------- */
 .cover { background: var(--cover); color: #fff; position: relative; overflow: hidden; border-bottom: 3px solid var(--mint); }
@@ -42,6 +42,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .tab:hover { background: #12444c; }
 .tab[aria-selected='true'] { background: var(--mint-2); color: var(--ink); }
 .tab[aria-selected='true'] small { color: #0b4d43; }
+.nav-brand { margin-left: auto; align-self: center; flex: none; padding-right: 20px; margin-right: 4px; border-right: 1px solid rgba(255,255,255,.18); }
+.nav-brand + .nav-btn { margin-left: 16px; }
 .nav-btn { margin-left: auto; align-self: center; }
 
 /* ---------- filtros ---------- */
@@ -466,3 +468,7 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 [data-device=mobile] .f-bottom .f-group { width: 100%; }
 [data-device=mobile] .f-bottom .f-dates .flex { flex-wrap: wrap; }
 [data-device=mobile] .f-bottom select { width: 100%; }
+
+@media (max-width: 1000px) { .nav-brand .bs-text small { display: none; } }
+[data-device=mobile] .nav-brand { display: none; }
+@media (max-width: 720px) { .nav-brand { display: none; } }

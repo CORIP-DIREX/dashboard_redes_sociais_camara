@@ -41,7 +41,6 @@ export function Cover() {
           <span className="strip">Atualizado em {new Date(ds.meta.generatedAt).toLocaleDateString('pt-BR')}</span>
         </div>
       </div>
-      <div className="wrap cover-corner"><BrandMark className="cover-brand" /></div>
     </header>
   );
 }
@@ -59,6 +58,7 @@ export function Nav() {
             {t.label}<small>{t.sub}</small>
           </button>
         ))}
+        <BrandMark variant="bar" className="nav-brand" />
         <button className="btn dark nav-btn" onClick={() => setMethodOpen(true)}>Metodologia</button>
       </div>
     </nav>
