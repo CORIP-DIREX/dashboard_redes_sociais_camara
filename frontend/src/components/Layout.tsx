@@ -97,32 +97,14 @@ function PlatformFilter() {
   );
 }
 
-/** Monograma da equipe: hexágono com gradiente e as iniciais (substitua por <img> se houver arquivo de logotipo). */
-function Monogram({ size = 40 }: { size?: number }) {
-  const id = useRef(`cd${Math.random().toString(36).slice(2, 7)}`).current;
-  return (
-    <svg className="cd-mono" width={size} height={size} viewBox="0 0 48 48" aria-hidden focusable="false">
-      <defs>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7af0d2" /><stop offset="1" stopColor="#1fa88a" />
-        </linearGradient>
-      </defs>
-      <path d="M24 2.5 43 13.5v21L24 45.5 5 34.5v-21z" fill={`url(#${id}g)`} />
-      <path d="M24 2.5 43 13.5v21L24 45.5 5 34.5v-21z" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.2" />
-      <path d="M24 8.5 38 16.6v14.8L24 39.5 10 31.4V16.6z" fill="none" stroke="#07333a" strokeOpacity=".28" strokeWidth="1" />
-      <text x="24" y="29.5" textAnchor="middle" fontFamily="Manrope, 'DM Sans', sans-serif" fontWeight="800" fontSize="17" letterSpacing="-1" fill="#07333a">CD</text>
-    </svg>
-  );
-}
-
-/** Marca da equipe: "Desenvolvido por Corip-Direx", com monograma. `cover` = canto da capa; `bar` = menu flutuante. */
+/** Assinatura da equipe: "Desenvolvido por Corip-Direx". `cover` = canto da capa; `bar` = menu flutuante. */
 export function BrandMark({ className = '', variant = 'cover' }: { className?: string; variant?: 'cover' | 'bar' }) {
   return (
-    <span className={`brand-seal ${variant} ${className}`} role="img" aria-label="Desenvolvido por Corip-Direx">
-      <Monogram size={variant === 'cover' ? 46 : 38} />
+    <span className={`brand-seal bs-${variant} ${className}`} role="img" aria-label="Desenvolvido por Corip-Direx">
+      <span className="bs-rule" aria-hidden />
       <span className="bs-text" aria-hidden>
         <small>Desenvolvido por</small>
-        <span className="bs-name"><b>Corip</b><i>-</i><b>Direx</b></span>
+        <span className="bs-name">Corip-Direx</span>
       </span>
     </span>
   );
