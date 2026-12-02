@@ -41,7 +41,7 @@ export function Overview() {
     <div className="stack">
       <Section title="Resumo de Métricas">
         {!hasFollowers && <Note>Audiência (seguidores, novos, perdas e saldo) aparece como n/d: a planilha atual traz essas colunas vazias ou quase vazias. Veja “Limitações da base” em Metodologia.</Note>}
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', marginTop: hasFollowers ? 0 : 12 }}>
+        <div className="sec-grid" style={{ marginTop: hasFollowers ? 0 : 12 }}>
           {SECTIONS.map((c) => <SectionCard key={c.id} title={SHORT[c.id]} support={SUPPORT[c.id]} principal={c.id === 'interacoes'} main={kpis[c.main]} others={c.others.map((id) => kpis[id])} />)}
         </div>
       </Section>
