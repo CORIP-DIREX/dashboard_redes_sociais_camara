@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FORMATS, PLATFORMS, PLATFORM_BY_ID } from '../data/catalog';
 import { ADHERENCE, DICTIONARY } from '../domain/dictionary';
 import { hasContentFilter } from '../domain/aggregate';
@@ -39,6 +39,7 @@ export function Cover() {
         <h1>Dashboard integrado de redes sociais</h1>
         <div className="cover-row">
           <span className="strip">Atualizado em {new Date(ds.meta.generatedAt).toLocaleDateString('pt-BR')}</span>
+          <span className="cover-by">Desenvolvido por <BrandMark /></span>
         </div>
       </div>
     </header>
@@ -96,6 +97,13 @@ function PlatformFilter() {
   );
 }
 
+/** Marca da equipe (texto em destaque; troque por <img> se houver arquivo de logotipo). */
+export function BrandMark({ className = '' }: { className?: string }) {
+  return <span className={`brand-cd ${className}`} aria-label="Corip-Direx"><b>Corip</b><span aria-hidden>-</span><b>Direx</b></span>;
+}
+
+const NO_CLASS_LABEL = 'Não informado';
+
 export function FilterBar() {
   const { ds, state, setSel, setRange, setBench, resetFilters } = useStore();
   const { sel, range, preset, benchDays } = state;
@@ -104,7 +112,33 @@ export function FilterBar() {
   const content = hasContentFilter(sel);
   const formatOpts = FORMATS.filter((f) => PLATFORMS.some((p) => p.formats.includes(f.id)));
   const benchOpts = ds.meta.benchAlternatives.length ? ds.meta.benchAlternatives : [30, 60, 90, 180];
-  const active = sel.themeIds.length + sel.formats.length + (sel.paid !== 'all' ? 1 : 0) + (preset === 'custom' ? 1 : 0);
+  const active = sel.themeIds.length + sel.formats.length + sel.types.length + sel.subtypes.length + (sel.project !== 'all' ? 1 : 0) + (sel.paid !== 'all' ? 1 : 0) + (preset === 'custom' ? 1 : 0);
+  // Tipo → subtipos que ocorrem com ele na base (o filtro de Subtipo só oferece os do(s) tipo(s) escolhido(s))
+  const classes = useMemo(() => {
+    const count = new Map<string, number>();
+    const subsOf = new Map<string, Map<string, number>>();
+    for (const p of ds.posts) {
+      const t = p.classification || NO_CLASS_LABEL, st = p.subclassification || NO_CLASS_LABEL;
+      count.set(t, (count.get(t) ?? 0) + 1);
+      const m = subsOf.get(t) ?? new Map<string, number>();
+      m.set(st, (m.get(st) ?? 0) + 1);
+      subsOf.set(t, m);
+    }
+    const types = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+    const bySub = (t: string) => [...(subsOf.get(t) ?? new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s);
+    return { types, bySub };
+  }, [ds.posts]);
+  const typeOpts = classes.types.map((t) => ({ id: t, label: t }));
+  const subOpts = useMemo(() => {
+    const shown = sel.types.length ? classes.types.filter((t) => sel.types.includes(t)) : classes.types;
+    const seen = new Set<string>();
+    return shown.flatMap((t) => classes.bySub(t).filter((s) => !seen.has(s) && !!seen.add(s)).map((s) => ({ id: s, label: s, group: t })));
+  }, [classes, sel.types]);
+  const onTypes = (v: string[]) => {
+    // mantém só os subtipos que ainda pertencem a algum tipo escolhido
+    const keep = v.length ? new Set(v.flatMap((t) => classes.bySub(t))) : null;
+    setSel({ types: v, subtypes: keep ? sel.subtypes.filter((s) => keep.has(s)) : sel.subtypes });
+  };
   const setDate = (which: 'start' | 'end', iso: string) => {
     if (!iso) return;
     const d = Math.min(LAST_DAY, Math.max(0, dayOf(iso)));
@@ -114,51 +148,67 @@ export function FilterBar() {
   };
   return (
     <section className="filters" aria-label="Filtros globais">
-      <div className="f-row f-main">
+      {/* parte superior: o que filtra (redes, tema, formato, tipo, subtipo, projeto) */}
+      <div className="f-row f-extra f-top">
         <div className="f-group f-plat">
           <span className="f-label">Redes sociais</span>
           <PlatformFilter />
         </div>
+        {(!mobile || more) && (
+          <>
+            <div className="f-group">
+              <span className="f-label">Tema</span>
+              <MultiSelect label="Tema" options={ds.themes.map((t) => ({ id: t.id, label: t.name }))} value={sel.themeIds} onChange={(v) => setSel({ themeIds: v })} allLabel="Todos os temas" />
+            </div>
+            <div className="f-group">
+              <span className="f-label">Formato</span>
+              <MultiSelect label="Formato" options={formatOpts.map((f) => ({ id: f.id, label: f.name }))} value={sel.formats} onChange={(v) => setSel({ formats: v as never })} allLabel="Todos os formatos" />
+            </div>
+            <div className="f-group">
+              <span className="f-label">Tipo</span>
+              <MultiSelect label="Tipo" options={typeOpts} value={sel.types} onChange={onTypes} allLabel="Todos os tipos" />
+            </div>
+            <div className="f-group">
+              <span className="f-label">Subtipo</span>
+              <MultiSelect label="Subtipo" options={subOpts} value={sel.subtypes} onChange={(v) => setSel({ subtypes: v })} allLabel="Todos os subtipos" />
+            </div>
+            <div className="f-group">
+              <span className="f-label">Projeto</span>
+              <Segmented value={sel.project} label="Publicação de projeto" options={[{ id: 'all', label: 'Todas' }, { id: 'sim', label: 'Sim' }, { id: 'nao', label: 'Não' }]} onChange={(v) => setSel({ project: v })} />
+            </div>
+            {ds.meta.hasPaid && (
+              <div className="f-group">
+                <span className="f-label">Orgânico / pago</span>
+                <Segmented value={sel.paid} label="Orgânico ou pago" options={[{ id: 'all', label: 'Todos' }, { id: 'organico', label: 'Orgânico' }, { id: 'pago', label: 'Pago' }]} onChange={(v) => setSel({ paid: v })} />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      {/* parte inferior: recorte de tempo e comparação */}
+      <div className="f-row f-main f-bottom">
         <div className="f-group f-period">
-          <span className="f-label">Período</span>
-          <Segmented value={preset} label="Período predefinido" options={[...PRESETS.map((p) => ({ id: p.id, label: p.label })), ...(preset === 'custom' ? [{ id: 'custom', label: 'Personalizado' }] : [])]}
+          <span className="f-label">Período de Análise</span>
+          <Segmented value={preset} label="Período de análise predefinido" options={[...PRESETS.map((p) => ({ id: p.id, label: p.label })), ...(preset === 'custom' ? [{ id: 'custom', label: 'Personalizado' }] : [])]}
             onChange={(v) => { const p = PRESETS.find((x) => x.id === v); if (p) setRange(presetRange(p.days), p.id); }} />
+        </div>
+        <div className="f-group f-dates">
+          <span className="f-label">Datas</span>
+          <div className="flex nowrap">
+            <label className="flex small nowrap">de <input className="inp" type="date" value={isoOf(range.start)} min={isoOf(0)} max={isoOf(LAST_DAY)} onChange={(e) => setDate('start', e.target.value)} /></label>
+            <label className="flex small nowrap">até <input className="inp" type="date" value={isoOf(range.end)} min={isoOf(0)} max={isoOf(LAST_DAY)} onChange={(e) => setDate('end', e.target.value)} /></label>
+          </div>
+        </div>
+        <div className="f-group">
+          <span className="f-label">Benchmark - Comparação</span>
+          <Select label="Benchmark - Comparação" value={benchDays} options={benchOpts.map((d) => ({ id: d, label: `${d} dias${d === ds.meta.benchDays ? ' (padrão)' : ''}` }))} onChange={setBench} />
         </div>
         {mobile
           ? <button className="btn more-btn" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Ocultar filtros' : 'Mais filtros'}{active > 0 && <span className="pill req">{active} ativo{active > 1 ? 's' : ''}</span>}<span aria-hidden>{more ? '▴' : '▾'}</span></button>
           : <button className="btn sm f-clear" onClick={resetFilters}>Limpar filtros</button>}
+        {mobile && more && <button className="btn f-clear" onClick={resetFilters}>Limpar filtros</button>}
       </div>
-      {(!mobile || more) && (
-        <div className="f-row f-extra">
-          <div className="f-group f-dates">
-            <span className="f-label">Datas</span>
-            <div className="flex nowrap">
-              <label className="flex small nowrap">de <input className="inp" type="date" value={isoOf(range.start)} min={isoOf(0)} max={isoOf(LAST_DAY)} onChange={(e) => setDate('start', e.target.value)} /></label>
-              <label className="flex small nowrap">até <input className="inp" type="date" value={isoOf(range.end)} min={isoOf(0)} max={isoOf(LAST_DAY)} onChange={(e) => setDate('end', e.target.value)} /></label>
-            </div>
-          </div>
-          <div className="f-group">
-            <span className="f-label">Tema</span>
-            <MultiSelect label="Tema" options={ds.themes.map((t) => ({ id: t.id, label: t.name }))} value={sel.themeIds} onChange={(v) => setSel({ themeIds: v })} allLabel="Todos os temas" />
-          </div>
-          <div className="f-group">
-            <span className="f-label">Formato</span>
-            <MultiSelect label="Formato" options={formatOpts.map((f) => ({ id: f.id, label: f.name }))} value={sel.formats} onChange={(v) => setSel({ formats: v as never })} allLabel="Todos os formatos" />
-          </div>
-          {ds.meta.hasPaid && (
-            <div className="f-group">
-              <span className="f-label">Orgânico / pago</span>
-              <Segmented value={sel.paid} label="Orgânico ou pago" options={[{ id: 'all', label: 'Todos' }, { id: 'organico', label: 'Orgânico' }, { id: 'pago', label: 'Pago' }]} onChange={(v) => setSel({ paid: v })} />
-            </div>
-          )}
-          <div className="f-group">
-            <span className="f-label">Janela do benchmark</span>
-            <Select label="Janela do benchmark" value={benchDays} options={benchOpts.map((d) => ({ id: d, label: `${d} dias${d === ds.meta.benchDays ? ' (padrão)' : ''}` }))} onChange={setBench} />
-          </div>
-          {mobile && <button className="btn f-clear" onClick={resetFilters}>Limpar filtros</button>}
-        </div>
-      )}
-      {content && <Note>Tema e formato filtram <b>métricas de publicação</b>. Seguidores, novos seguidores e perdas são dados da conta e respondem apenas à rede.</Note>}
+      {content && <Note>Tema, formato, tipo, subtipo e projeto filtram <b>métricas de publicação</b>. Seguidores, novos seguidores e perdas são dados da conta e respondem apenas à rede.</Note>}
     </section>
   );
 }

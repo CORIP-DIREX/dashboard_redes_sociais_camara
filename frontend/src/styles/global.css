@@ -432,3 +432,23 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
 .g-outl { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 @media (max-width: 1100px) { .g-outl { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Marca Corip-Direx ---- */
+.brand-cd { display: inline-flex; align-items: baseline; font-family: var(--font-title); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; line-height: 1; }
+.brand-cd b { font-weight: 800; }
+.brand-cd b:last-child { color: var(--mint); }
+.cover-by { display: inline-flex; align-items: baseline; gap: 7px; font-size: 14.5px; font-weight: 600; color: #cfe3e5; }
+.cover-by .brand-cd { font-size: 17px; color: #fff; }
+.fc-brand { margin-left: auto; padding: 5px 13px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 15px; }
+.fc-brand + .fc-open { margin-left: 0; }
+@media (max-width: 1100px) { .fc-brand { font-size: 13.5px; padding: 4px 10px; } }
+[data-device=mobile] .fc-brand { display: none; }
+
+/* ---- Menu de filtros: parte superior (o que filtra) e inferior (tempo e benchmark) ---- */
+.filters .f-bottom { padding-top: 12px; border-top: 1px solid #e1ecec; }
+.filters .f-top { align-items: flex-end; }
+[data-device=mobile] .f-top .f-plat { grid-column: 1 / -1; }
+[data-device=mobile] .f-bottom { flex-direction: column; align-items: stretch; }
+[data-device=mobile] .f-bottom .f-group { width: 100%; }
+[data-device=mobile] .f-bottom .f-dates .flex { flex-wrap: wrap; }
+[data-device=mobile] .f-bottom select { width: 100%; }

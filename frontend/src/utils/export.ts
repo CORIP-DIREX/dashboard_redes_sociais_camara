@@ -97,6 +97,30 @@ function serialize(svg: SVGSVGElement): { xml: string; w: number; h: number } {
   clone.insertBefore(bg, clone.firstChild);
   return { xml: new XMLSerializer().serializeToString(clone), w, h };
 }
+/** Marca d'água "Corip-Direx" em todo PNG exportado: faixa diagonal discreta ao centro + assinatura no canto inferior direito. */
+function marcaDagua(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const fonte = (px: number) => `800 ${px}px Manrope, "DM Sans", "Segoe UI", Arial, sans-serif`;
+  ctx.save();
+  ctx.fillStyle = '#07333a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.globalAlpha = 0.07;
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(-Math.atan2(h, w) * 0.6);
+  const big = Math.max(26, Math.min(w, h) * 0.16);
+  ctx.font = fonte(big);
+  ctx.fillText('Corip-Direx', 0, 0);
+  ctx.restore();
+  ctx.save();
+  const px = Math.max(11, Math.min(15, w * 0.022));
+  ctx.font = fonte(px);
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = '#07333a';
+  ctx.fillText('Corip-Direx', w - 10, h - 8);
+  ctx.restore();
+}
 export function downloadSvgPng(svg: SVGSVGElement, filename: string) {
   const { xml, w, h } = serialize(svg);
   const img = new Image();
@@ -108,6 +132,7 @@ export function downloadSvgPng(svg: SVGSVGElement, filename: string) {
     const ctx = c.getContext('2d')!;
     ctx.scale(scale, scale);
     ctx.drawImage(img, 0, 0);
+    marcaDagua(ctx, w, h);
     URL.revokeObjectURL(url);
     c.toBlob((b) => b && downloadBlob(b, `${filename}.png`));
   };

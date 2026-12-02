@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PLATFORMS } from '../data/catalog';
 import { fmtDMY } from '../domain/dates';
 import { PRESETS, presetRange, useStore } from '../state/store';
-import { FilterBar } from './Layout';
+import { BrandMark, FilterBar } from './Layout';
 import { PlatformLogo } from './ui/ui';
 
 const APPEAR_AFTER = 120; // px além do bloco original até a barra aparecer
@@ -75,17 +75,18 @@ function CompactBar({ onExpand }: { onExpand: () => void }) {
   const { sel, range, preset } = state;
   const shown = sel.platforms.length ? PLATFORMS.filter((p) => sel.platforms.includes(p.id)) : PLATFORMS;
   const nets = !sel.platforms.length ? `Todas as redes (${PLATFORMS.length})` : shown.length === 1 ? shown[0].name : `${shown.length} de ${PLATFORMS.length} redes`;
-  const extra = sel.profileIds.length + sel.themeIds.length + sel.formats.length + (sel.paid !== 'all' ? 1 : 0);
+  const extra = sel.profileIds.length + sel.themeIds.length + sel.formats.length + sel.types.length + sel.subtypes.length + (sel.project !== 'all' ? 1 : 0) + (sel.paid !== 'all' ? 1 : 0);
   return (
     <div className="filters-compact" role="group" aria-label="Filtros (resumo)">
       <button type="button" className="fc-nets" onClick={onExpand} title="Abrir filtros">
         <span className="dots">{shown.slice(0, 4).map((p) => <PlatformLogo key={p.id} id={p.id} size={22} />)}</span>
         <b>{nets}</b>
       </button>
-      <div className="fc-periods" role="group" aria-label="Período">
+      <div className="fc-periods" role="group" aria-label="Período de análise">
         {PRESETS.map((p) => <button type="button" key={p.id} aria-pressed={preset === p.id} onClick={() => setRange(presetRange(p.days), p.id)}>{p.label}</button>)}
       </div>
       <span className="fc-dates">{fmtDMY(range.start)} a {fmtDMY(range.end)}</span>
+      <BrandMark className="fc-brand" />
       <button type="button" className="fc-open" onClick={onExpand} aria-label="Expandir filtros">
         Filtros{extra > 0 && <em>{extra}</em>}<span className="fc-chev" aria-hidden>▾</span>
       </button>
