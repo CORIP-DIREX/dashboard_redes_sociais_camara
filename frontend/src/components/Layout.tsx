@@ -58,8 +58,8 @@ export function Nav() {
             {t.label}<small>{t.sub}</small>
           </button>
         ))}
-        <BrandMark variant="bar" className="nav-brand" />
         <button className="btn dark nav-btn" onClick={() => setMethodOpen(true)}>Metodologia</button>
+        <BrandMark variant="bar" className="nav-brand" />
       </div>
     </nav>
   );
