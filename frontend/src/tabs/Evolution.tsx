@@ -252,7 +252,7 @@ function NetworkKpis() {
   }, [ds, sel, range, net, kpi, benchDays]);
   return (
     <Section title="KPI principal por rede e benchmark interno" sub="Janela móvel com mediana e quartis, excluindo o período avaliado">
-      <div className="plat-grid">
+      <div className="net-kpi-grid">
         {(allNets ? cards : cards.slice(0, 4)).map((c) => {
           const b = c.main.bench, def = c.main.def, info = PLATFORM_BY_ID[c.p];
           const open = openNets.includes(c.p);
