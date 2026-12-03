@@ -521,8 +521,11 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 .pc-m b { font-family: var(--font-title); font-size: 14px; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .pc-note { margin: 0; font-size: 13.5px; color: #4a2c93; display: grid; gap: 2px; }
 .pc-note b { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; }
-.pc-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #e6eeee; }
-.pcard.annotated .pc-foot { border-top-color: #ddd2f5; }
+.pc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pc-title-btn { all: unset; cursor: pointer; display: block; }
+.pc-title-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pc-title-btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; border-radius: 4px; }
 .pcard .btn.primary { text-decoration: none; display: inline-flex; align-items: center; }
 .pd-actions { margin: 8px 0 4px; gap: 10px; flex-wrap: wrap; align-items: center; }
 

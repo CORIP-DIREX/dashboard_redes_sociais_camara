@@ -202,16 +202,16 @@ function BucketDetail({ start, end, onOpenPost }: { start: number; end: number; 
                 <span className="flex"><PlatformBadge id={p.platform} />{note && <span className="annot">Anotação</span>}</span>
                 <span className="small muted">{fmtDMY(p.day)} · {FORMAT_BY_ID[p.format].name}</span>
               </header>
-              <h5 className="pc-title">{p.title}</h5>
-              <div className="pc-metrics" role="group" aria-label="Métricas da publicação">
+              <h5 className="pc-title"><button type="button" className="pc-title-btn" title="Abrir detalhamento" onClick={() => onOpenPost(p.id)}>{p.title}</button></h5>
+              <div className="pc-row"><div className="pc-metrics" role="group" aria-label="Métricas da publicação">
                 <span className="pc-m"><small>Engajamento</small><b>{eng === null ? ND : fmtInt(eng)}</b></span>
                 <span className="pc-m"><small>Visualizações</small><b>{p.metrics.views === null ? ND : fmtCompact(p.metrics.views)}</b></span>
               </div>
-              {note && <p className="pc-note"><b>Anotação</b>{short(note.text)}</p>}
-              <footer className="pc-foot">
+              <div className="pc-actions">
                 <button type="button" className="btn sm" onClick={() => onOpenPost(p.id)}>Abrir detalhamento</button>
                 <a className="btn sm primary" href={p.url} target="_blank" rel="noopener noreferrer">Abrir publicação ↗</a>
-              </footer>
+              </div></div>
+              {note && <p className="pc-note"><b>Anotação</b>{short(note.text)}</p>}
             </article>
           );
         })}
