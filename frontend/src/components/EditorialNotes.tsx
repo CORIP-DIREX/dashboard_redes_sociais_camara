@@ -5,6 +5,7 @@ import { bucketIndexOfDay, type Bucket, type Granularity } from '../domain/serie
 import { noteKey, parsePeakKey, peakKey } from '../data/notes';
 import { useStore } from '../state/store';
 import type { Post } from '../types';
+import { MyNotes } from './MyNotes';
 import { NoteEditor } from './NoteEditor';
 import { PostDetail } from './Layout';
 import { Empty, PlatformBadge, Segmented, Select } from './ui/ui';
@@ -27,7 +28,7 @@ interface Props {
 export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId, onOpenPost }: Props) {
   const { ds, state, notes, notesStatus } = useStore();
   const { sel, range } = state;
-  const [kind, setKind] = useState<'picos' | 'posts'>('picos');
+  const [kind, setKind] = useState<'picos' | 'posts' | 'minhas'>('picos');
   const [search, setSearch] = useState('');
   const top = useRef<HTMLDivElement>(null);
 
@@ -73,9 +74,9 @@ export function EditorialNotes({ buckets, gran, selIdx, onSelect, peaks, postId,
   return (
     <div className="notes-root">
       <Segmented value={kind} label="Tipo de anotação" onChange={setKind}
-        options={[{ id: 'picos', label: `Picos (${peakNotes.length})` }, { id: 'posts', label: `Publicações (${postNotes.length})` }]} />
+        options={[{ id: 'picos', label: `Picos (${peakNotes.length})` }, { id: 'posts', label: `Publicações (${postNotes.length})` }, { id: 'minhas', label: 'Minhas anotações' }]} />
 
-      {kind === 'picos' ? (
+      {kind === 'minhas' ? <MyNotes /> : kind === 'picos' ? (
         <>
           <div className="flex">
             <Select label="Período a anotar" value={selIdx ?? -1} onChange={(i) => onSelect(i < 0 ? null : i)}

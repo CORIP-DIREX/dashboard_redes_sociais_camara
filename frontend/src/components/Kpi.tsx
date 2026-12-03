@@ -73,7 +73,7 @@ const withInfo = (r: KpiResult) => FORMULA[r.def.id] ? <Info label={`Como ${r.de
 const miniDelta = (r: KpiResult) => (r.value === null || r.delta === null ? null : <small className={`k-delta ${deltaCls(r)}`}>{r.def.delta === 'pp' ? fmtDeltaPP(r.delta) : fmtDeltaPct(r.delta)}</small>);
 
 /** Cartão de seção: KPI principal em destaque, com a variação, e os indicadores de apoio à frente, sempre visíveis. */
-export function SectionCard({ main, others, title, support, principal }: { main: KpiResult; others: KpiResult[]; title: string; support: string; principal?: boolean }) {
+export function SectionCard({ main, others, title, principal }: { main: KpiResult; others: KpiResult[]; title: string; principal?: boolean }) {
   return (
     <section className={`sec-card${principal ? ' hero' : ''}`} aria-label={title}>
       <div className="sc-main">
@@ -87,7 +87,6 @@ export function SectionCard({ main, others, title, support, principal }: { main:
         <ul>
           {others.map((r) => <li key={r.def.id} title={r.def.hint}><span>{r.def.label}{withInfo(r)}</span><span className="sc-v"><b>{fmtKpi(r.value, r.def.fmt)}</b>{miniDelta(r)}</span></li>)}
         </ul>
-        <span className="small muted sc-sup">{support}</span>
       </div>
     </section>
   );

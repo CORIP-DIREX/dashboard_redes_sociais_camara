@@ -124,7 +124,7 @@ export function LineChart({ labels, series, compare, fmt, height = 250, peaks = 
           return <rect x={x(selected) - step / 2} y={TOP} width={step} height={height - B - TOP} fill="#36c7a6" fillOpacity={0.16} />;
         })()}
         {ps.map((s) => <path key={s.id} d={path(s.values)} fill="none" stroke={s.color} strokeWidth={s.width ?? 2.2} strokeDasharray={s.dash} strokeLinejoin="round" strokeLinecap="round" />)}
-        {n <= 40 && ps.map((s) => s.values.map((v, i) => (v === null ? null : <circle key={`${s.id}-${i}`} cx={x(i)} cy={y(v)} r={3} fill={s.color} stroke="#fff" strokeWidth={1.2} />)))}
+        {n <= 40 && ps.map((s) => s.values.map((v, i) => (v === null ? null : <circle key={`${s.id}-${i}`} cx={x(i)} cy={y(v)} r={(s.width ?? 2.2) < 2 ? 2 : 3} fill={s.color} stroke="#fff" strokeWidth={1} />)))}
         {peaks.map((i) => {
           const v = ps[0]?.values[i];
           return v === null || v === undefined ? null : <g key={`pk-${i}`}><circle cx={x(i)} cy={y(v)} r={7} fill="#f5a623" stroke="#07333a" strokeWidth={2} /><T x={x(i)} y={y(v) - 12} anchor="middle" size={11} weight={800} fill="#000">{labels[i]}</T></g>;

@@ -11,7 +11,6 @@ import { useStore } from '../state/store';
 import { noteKey, parsePeakKey } from '../data/notes';
 import { EditorialNotes } from '../components/EditorialNotes';
 import type { PlatformId } from '../types';
-import { MyNotes } from '../components/MyNotes';
 import { Section, Panel, Well, Note, Select, Toggle, ExportButtons, PlatformBadge, Empty } from '../components/ui/ui';
 import { Picker } from '../components/ui/picker';
 import { SmallMultiples } from '../components/charts/SmallMultiples';
@@ -148,10 +147,6 @@ export function Evolution() {
             <EditorialNotes buckets={buckets} gran={gran} selIdx={selIdx} onSelect={setSelIdx} peaks={peakSet} postId={postId} onOpenPost={setPostId} />
           </Panel>
         </div>
-      </Section>
-
-      <Section title="Minhas anotações" sub="Tudo o que você registrou em publicações e picos, pronto para exportar">
-        <Panel light><MyNotes /></Panel>
       </Section>
 
       <NetworkKpis />
