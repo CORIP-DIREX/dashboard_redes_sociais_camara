@@ -368,7 +368,7 @@ section{min-width:0}
 /* ---------- cartões de métrica brancos e publicações anotadas ---------- */
 .kpi { background: #fff; border-left: 1px solid #d5e3e4; border-right: 1px solid #d5e3e4; border-bottom: 1px solid #d5e3e4; }
 .post-item.annotated { border: 2px solid #7a56d6; background: #f6f2ff; }
-.more-nets { display: flex; justify-content: center; margin-top: 14px; }
+.more-nets { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 
 /* ---------- mapa da classificação ---------- */
 .stack-tight { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
@@ -550,3 +550,13 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 .mn-act { display: grid; gap: 6px; justify-items: stretch; }
 .mn-act .btn { text-decoration: none; text-align: center; }
 @media (max-width: 800px) { .mn-item { grid-template-columns: 1fr; } .mn-act { grid-auto-flow: column; justify-content: start; } }
+
+/* cartões de KPI por rede: largura total, detalhes recolhíveis, cada um abre sem esticar os vizinhos */
+.plat-grid { display: grid; gap: 14px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.plat-card { gap: 0; padding: 0; overflow: hidden; }
+.plat-card .pc-select { all: unset; box-sizing: border-box; display: grid; gap: 6px; width: 100%; padding: 14px 16px 10px; cursor: pointer; }
+.plat-card .pc-select:focus-visible { outline: 2px solid var(--mint); outline-offset: -3px; }
+.plat-card .pc-toggle { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 16px; cursor: pointer; font-size: 12.5px; font-weight: 700; color: #3d6a70; border-top: 1px solid #e6eeee; }
+.plat-card .pc-toggle:hover { background: #f3f8f8; }
+.plat-card .pc-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: -3px; }
+.plat-card .pc-detail { display: grid; gap: 6px; padding: 4px 16px 14px; }
