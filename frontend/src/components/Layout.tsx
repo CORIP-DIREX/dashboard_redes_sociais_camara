@@ -59,8 +59,22 @@ export function Nav() {
           </button>
         ))}
         <button className="btn dark nav-btn" onClick={() => setMethodOpen(true)}>Metodologia</button>
+        <BrandMark variant="bar" className="nav-brand" />
       </div>
     </nav>
+  );
+}
+
+/** Assinatura da equipe: "Desenvolvido por Corip-Direx". `cover` = canto da capa; `bar` = menu flutuante. */
+export function BrandMark({ className = '', variant = 'cover' }: { className?: string; variant?: 'cover' | 'bar' }) {
+  return (
+    <span className={`brand-seal bs-${variant} ${className}`} role="img" aria-label="Desenvolvido por Corip-Direx">
+      <span className="bs-rule" aria-hidden />
+      <span className="bs-text" aria-hidden>
+        <small>Desenvolvido por</small>
+        <span className="bs-name">Corip-Direx</span>
+      </span>
+    </span>
   );
 }
 

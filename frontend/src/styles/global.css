@@ -42,7 +42,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .tab:hover { background: #12444c; }
 .tab[aria-selected='true'] { background: var(--mint-2); color: var(--ink); }
 .tab[aria-selected='true'] small { color: #0b4d43; }
-.nav-btn { margin-left: auto; align-self: center; }
+.nav-btn { margin-left: 20px; align-self: center; }
+.nav-brand { margin-left: auto; align-self: center; flex: none; padding: 4px 0; }
+.brand-seal.nav-brand { gap: 12px; }
+.brand-seal.nav-brand .bs-rule { width: 3px; }
+.brand-seal.nav-brand .bs-name { font-size: 20px; }
+.brand-seal.nav-brand .bs-text small { font-size: 10.5px; letter-spacing: .17em; }
 
 /* ---------- filtros ---------- */
 .filters { background: #fff; border: 1px solid #d5e3e4; border-top: 7px solid var(--ink); border-radius: 19px; box-shadow: var(--shadow); padding: 16px 20px 14px; margin: 22px 0 8px; display: grid; gap: 14px; }
@@ -432,3 +437,16 @@ button.effort-row:hover .effort-chev { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
 .g-outl { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 @media (max-width: 1100px) { .g-outl { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Assinatura Corip-Direx: "Desenvolvido por" (visual discreto) ---- */
+.brand-seal { display: inline-flex; align-items: stretch; gap: 12px; white-space: nowrap; color: #fff; }
+.bs-rule { flex: none; width: 2px; border-radius: 2px; background: var(--mint); }
+.bs-text { display: grid; gap: 4px; line-height: 1; text-align: left; align-content: center; }
+.bs-text small { font-family: var(--font); font-size: 10.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #a9c9cc; }
+.bs-name { font-family: var(--font-title); font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.brand-seal.bs-bar { gap: 10px; padding: 3px 0; }
+.brand-seal.bs-bar .bs-name { font-size: 15.5px; }
+.brand-seal.bs-bar .bs-text small { font-size: 9px; letter-spacing: .16em; }
+@media (max-width: 1000px) { .brand-seal.nav-brand .bs-text small { display: none; } }
+[data-device=mobile] .nav-brand { display: none; }
+@media (max-width: 720px) { .nav-brand { display: none; } }
